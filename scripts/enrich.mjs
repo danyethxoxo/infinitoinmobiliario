@@ -116,3 +116,6 @@ for(const guide of guides){
  const html=header.replace(/<title>[^<]*<\/title>/,`<title>${guide.title} | Almendra Núñez</title>`) + `<main class="guide-page shell"><p class="eyebrow">Guía · CDMX</p><h1>${guide.title}</h1><p class="guide-intro">${guide.intro}</p><p class="legal-note">Contenido orientativo. Confirma datos y reglas vigentes antes de una operación.</p><div class="guide-body">${sections}</div>${source}<div class="guide-end"><a class="text-link" href="necesitas.html">Iniciar diagnóstico</a><a class="text-link" href="herramientas.html">Todas las guías</a></div></main>`+footer;
  write(guide.slug+'.html',html);
 }
+
+const home = read("index.html");
+write("index.html", home.replace("</main>", `<section class="home-contact"><div class="shell"><p class="eyebrow">Infinito Inmobiliario</p><h2>Hablemos de<br>tu siguiente etapa.</h2><p>Una buena decisi?n comienza con una conversaci?n.</p><a class="button-light" href="contacto.html">Contactar a Almendra ?</a></div></section></main>`));
