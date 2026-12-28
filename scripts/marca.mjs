@@ -1,3 +1,4 @@
+import {sections,polish} from './secciones.mjs';
 ﻿import fs from 'node:fs';
 const root='https://infinitoinmobiliario.com/',email='almendra.nunez@kwmexico.mx';
 const mark='<svg viewBox="0 0 80 44" width="62" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M40 22C29 8 24 4 17 5C-3 7 -1 39 18 39C34 39 46 5 62 5C82 5 82 39 62 39C54 39 48 32 40 22Z"/><path d="M10 29V18L18 12L26 18V26"/></svg>';
@@ -16,15 +17,16 @@ export const services='<section class="services-section" id="opciones"><div clas
 export const home=services+'<section class="advisor-section shell"><div><p class="eyebrow">KW Premier · Keller Williams</p><h2>Hola, soy<br><em>Almendra Núñez.</em></h2></div><div class="advisor-copy"><p>¿Qué necesitas tener cerca? ¿Cuánto tiempo quieres pasar en el tráfico? Antes de mirar planos, quiero entender cómo sería un buen día en tu próxima casa.</p><p>Si vas a vender o poner en renta, empezamos por comparar propiedades de tu colonia y acordar cómo mostrar la tuya.</p><a class="text-link" href="conoceme.html">Conoce mi forma de trabajar</a></div></section><section class="content shell editorial-strip"><h2>Guías para <em>decidir.</em></h2><div class="editorial-actions"><a class="text-link" href="guia-comprar-rentar-cdmx.html">¿Comprar o rentar en CDMX?</a><a class="text-link" href="guia-plusvalia-colonias-cdmx.html">Comparar colonias</a><a class="text-link" href="herramientas.html">Todas las herramientas</a></div></section><section class="home-contact"><div class="shell"><h2>Cuéntame qué buscas.</h2><a href="contacto.html" class="button-light">Hablar con Almendra ↗</a></div></section>';
 export const contact='<section id="consulta" class="content shell"><h2>Escríbeme</h2><a class="text-link" href="mailto:'+email+'">'+email+'</a><form id="brief" class="diagnostic"><label>Me interesa<select name="tema">'+routes.map(([id,t])=>'<option value="'+id+'">'+t+'</option>').join('')+'<option value="otro">Otra consulta</option></select></label><label>Colonia o alcaldía<input name="zona" maxlength="90" placeholder="Ej. Coyoacán"></label><label>Mensaje<textarea name="mensaje" rows="4" required maxlength="900" placeholder="Tipo de inmueble, presupuesto y fechas"></textarea></label><button class="action-button">Preparar correo ↗</button></form><p>Se abrirá tu aplicación de correo para que revises y envíes el mensaje.</p></section>';
 export function finish(pages){
+sections(pages);
 const files=[...pages.map(p=>p.file),...fs.readdirSync('.').filter(f=>f.startsWith('guia-')&&f.endsWith('.html'))];
-const url=f=>root+(f==='index.html'?'':f);
+const url=f=>root+(f==='index.html'?'':f.split('.')[0]);
 for(const f of files){
 let html=fs.readFileSync(f,'utf8').replace('<meta name="robots" content="noindex">','').replace(' | Almendra Núñez · Infinito Inmobiliario</title>',' | Infinito Inmobiliario</title>');
 const title=html.match(/<title>(.*?)<\/title>/)[1],desc=html.match(/name="description" content="([^"]+)/)[1];
 const schema={'@context':'https://schema.org','@type':f.startsWith('guia-')?'Article':'WebPage',name:title,description:desc,url:url(f),inLanguage:'es-MX',publisher:{'@type':'RealEstateAgent',name:'Infinito Inmobiliario',url:root,email,areaServed:'Ciudad de México'}};
 if(schema['@type']==='Article')schema.headline=title.split(' |')[0];
 html=html.replace('</head>','<link rel="canonical" href="'+url(f)+'"><link rel="icon" href="icon.svg"><meta property="og:url" content="'+url(f)+'"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+desc+'"><meta property="og:image" content="'+root+'assets/home-infinito.jpg"><meta property="og:type" content="'+(f.startsWith('guia-')?'article':'website')+'"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">'+JSON.stringify(schema)+'</script></head>');
-fs.writeFileSync(f,html)}
+fs.writeFileSync(f,polish(html,f))}
 fs.writeFileSync('icon.svg',mark.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('currentColor','#517965'));
 fs.writeFileSync('robots.txt','User-agent: *\nAllow: /\nSitemap: '+root+'sitemap.xml\n');
 fs.writeFileSync('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+files.map(f=>'<url><loc>'+url(f)+'</loc></url>').join('\n')+'</urlset>')}

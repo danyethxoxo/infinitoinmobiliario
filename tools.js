@@ -31,7 +31,7 @@ form?.addEventListener('submit', async event => {
     : data.get('prior') === 'yes'
       ? '<strong>No se cumple la condición de tres años.</strong><p>Si ya aplicaste esta exención durante los tres años anteriores, consulta con el notario el ISR que corresponda.</p>'
       : '<strong>Posible candidatura a exención.</strong><p>La acreditación de casa habitación y la operación deben revisarse ante fedatario público.</p>';
-  result.innerHTML = eligibility + note + '<p>Cálculo estimado con fines informativos; la liquidación definitiva siempre la determina el notario público al día de la firma.</p><p><a href="contacto.html">¿Qué documentos y facturas conviene revisar antes de vender? Continúa con Almendra.</a></p>';
+  result.innerHTML = eligibility + note + '<p>Cálculo estimado con fines informativos; la liquidación definitiva siempre la determina el notario público al día de la firma.</p><p><a href="/contacto">¿Qué documentos y facturas conviene revisar antes de vender? Continúa con Almendra.</a></p>';
 });
 
 document.querySelectorAll('.faq-tab').forEach(button => button.addEventListener('click', () => {
@@ -102,12 +102,12 @@ if (pathForm) {
     const data = new FormData(pathForm);
     let message = '';
     if (currentPath === 'comprar') {
-      message = `<strong>Tu búsqueda empieza por capacidad de compra y zona.</strong><p>Presupuesto indicado: ${money(Number(data.get('budget')))}. Forma de pago: ${data.get('credit')}. Zona de interés: ${escapeHtml(data.get('zone'))}. Antes de elegir inmueble, confirma preaprobación, enganche y gastos de escrituración con fuentes vigentes.</p><a href="herramientas.html#escrituracion">Revisa los costos de escrituración</a> · <a href="guia-credito-hipotecario.html">Lee la guía de crédito</a>`;
+      message = `<strong>Tu búsqueda empieza por capacidad de compra y zona.</strong><p>Presupuesto indicado: ${money(Number(data.get('budget')))}. Forma de pago: ${data.get('credit')}. Zona de interés: ${escapeHtml(data.get('zone'))}. Antes de elegir inmueble, confirma preaprobación, enganche y gastos de escrituración con fuentes vigentes.</p><a href="/escrituracion">Revisa los costos de escrituración</a> · <a href="/guia-credito-hipotecario">Lee la guía de crédito</a>`;
     } else if (currentPath === 'vender') {
-      message = `<strong>El siguiente paso es un estudio comparativo, no una cifra automática.</strong><p>Colonia: ${escapeHtml(data.get('colony'))}; superficie: ${Number(data.get('area'))} m²; recámaras: ${escapeHtml(data.get('rooms'))}. Situación documental: ${escapeHtml(data.get('deed'))}. Reúne escritura, información física y comparables recientes para revisar precio y tiempos.</p><a href="herramientas.html#isr">Revisa posible exención ISR</a> · <a href="guia-casa-heredada-hipoteca.html">Casos especiales</a>`;
+      message = `<strong>El siguiente paso es un estudio comparativo, no una cifra automática.</strong><p>Colonia: ${escapeHtml(data.get('colony'))}; superficie: ${Number(data.get('area'))} m²; recámaras: ${escapeHtml(data.get('rooms'))}. Situación documental: ${escapeHtml(data.get('deed'))}. Reúne escritura, información física y comparables recientes para revisar precio y tiempos.</p><a href="/isr">Revisa posible exención ISR</a> · <a href="/guia-casa-heredada-hipoteca">Casos especiales</a>`;
     } else {
       const role = data.get('role') === 'propietario' ? 'propietario' : 'inquilino';
-      message = `<strong>Ruta de renta para ${role}.</strong><p>Zona: ${escapeHtml(data.get('rentzone'))}. Prioridad: ${escapeHtml(data.get('concern'))}. Revisa condiciones, documentos, estado del inmueble y contrato antes de comprometer recursos.</p><a href="guia-renta-segura.html">Abrir checklist de renta</a>`;
+      message = `<strong>Ruta de renta para ${role}.</strong><p>Zona: ${escapeHtml(data.get('rentzone'))}. Prioridad: ${escapeHtml(data.get('concern'))}. Revisa condiciones, documentos, estado del inmueble y contrato antes de comprometer recursos.</p><a href="/guia-renta-segura">Abrir checklist de renta</a>`;
     }
     pathResult.innerHTML = message + '<p>Esta orientación no constituye valuación, aprobación de crédito ni dictamen jurídico.</p>';
     pathResult.hidden = false;
