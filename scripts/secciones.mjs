@@ -36,5 +36,8 @@ html=html.replace(/href="([\w-]+)\.html#([\w-]+)"/g,(all,p,id)=>{const row=sub.f
 .replace('<section class="advisor-section shell">','<section class="advisor-section shell"><img loading="lazy" alt="" class="portrait" src="assets/editorial-visit.webp">')
 .replace('<section class="content shell editorial-strip">','<section class="shell local"><p class="eyebrow">Ciudad de México</p><h2>La vida en cada colonia</h2><p>Del Valle, Narvarte, Roma, Condesa, Coyoacán y Tlalpan. Compara dos calles con la misma ruta al trabajo, de día y de noche.</p><a class="text-link" href="/zonas">Explorar zonas</a></section><section class="content shell editorial-strip">')
 .replace('</main>',slug==='index'||slug==='contacto'?'</main>':'<section class="next shell"><h2>¿Lo revisamos juntos?</h2><a class="button-light" href="/contacto'+(idx>=0?'?tema='+slug:'')+'">Consultar con Almendra ↗</a></section></main>');
-return html;
+if(slug==='index'){
+  html=html.replace('<head>', '<head><script>if(/^[/]index[.]html$/i.test(location.pathname)&&location.protocol.startsWith("http"))location.replace("/"+location.search+location.hash)</script>');
+}
+return html.replace('src="site.js"', 'src="site.js?v=a158992"');
 }
