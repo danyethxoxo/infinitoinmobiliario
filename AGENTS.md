@@ -38,3 +38,5 @@ Redirecciones: comprar.html, vender.html y rentar.html hacia secciones de necesi
 Consultar README.md para pendientes del catálogo, contacto e indexación. No inventar propiedades, testimonios, teléfonos, tarifas ni valores UDI. Conservar fuentes y fechas oficiales y el carácter orientativo de los diagnósticos.
 
 Portada: assets/home-infinito.jpg (imagen proporcionada por el usuario). Dirección visual: fotografía amplia, fondos claros y arena, secciones separadas y acento verde. styles.css define el sistema; content.css adapta formularios y guías.
+
+Actualizaci?n: scripts/marca.mjs genera la portada, servicios, contacto y SEO. Comprar, vender y rentar ya son p?ginas propias. Solo asesora.html redirige.

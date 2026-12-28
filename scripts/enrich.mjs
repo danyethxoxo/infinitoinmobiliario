@@ -9,10 +9,6 @@ const inject = (file, marker, addition) => {
 };
 const disclaimer = 'Cálculo estimado con fines informativos; la liquidación definitiva siempre la determina el notario público al día de la firma.';
 
-inject('index.html', '</main>', `
-<section class="content shell editorial-strip" aria-label="Herramientas para decidir"><div><p class="eyebrow">Herramientas útiles</p><h2>Entender antes de <em>decidir.</em></h2><p>Revisa las variables de una compra, los costos que intervienen en una escritura y el diagnóstico inicial de ISR al vender.</p></div><div class="editorial-actions"><a class="text-link" href="herramientas.html#escrituracion">Gastos de escrituración</a><a class="text-link" href="herramientas.html#isr">Diagnóstico de ISR</a><a class="text-link" href="propiedades.html#zonas">Explorar zonas</a></div></section>
-<section class="content shell trust-strip"><p class="eyebrow">KW Premier | Keller Williams</p><h2>Una red comercial. Un proceso claro.</h2><p>Almendra trabaja con análisis comparativo de mercado, alcance mediante la red de agentes y portales, seguimiento de prospectos y coordinación con especialistas. La revisión jurídica y la formalización corresponden al notario público y a las autoridades registrales.</p><a class="text-link" href="conoceme.html">Conoce su método</a></section>`);
-
 inject('conoceme.html', '</main>', `
 <section class="content shell"><p class="eyebrow">Manifiesto de trabajo</p><h2>Lo que puedes esperar</h2><div class="manifesto-grid">
 <article><span>01</span><h3>Una conversación honesta</h3><p>Empezamos por tus motivos, presupuesto, tiempos y límites. Si una operación tiene un riesgo o un costo relevante, debe ponerse sobre la mesa.</p></article>
@@ -22,7 +18,7 @@ inject('conoceme.html', '</main>', `
 </div></section>`);
 
 inject('propiedades.html', '</main>', `
-<section class="content shell" id="zonas"><p class="eyebrow">Mapa de exploración</p><h2>La zona cambia la decisión.</h2><p>El futuro mapa permitirá explorar inmuebles por alcaldía y colonia, junto con transporte, servicios y contexto de mercado. Activaremos cada capa cuando existan datos vigentes y fuentes identificables. Mientras tanto, estas guías ayudan a comparar ubicaciones.</p><div class="guide-grid"><a href="guia-comprar-rentar-cdmx.html">Comprar o rentar por zona <span>↗</span></a><a href="guia-plusvalia-colonias-cdmx.html">Cómo evaluar la plusvalía <span>↗</span></a><a href="necesitas.html#comprar">Definir mi búsqueda <span>↗</span></a></div></section>`);
+<section class="content shell" id="zonas"><p class="eyebrow">Colonias de CDMX</p><h2>La zona cambia la decisión.</h2><p>Visita la calle en hora pico y al anochecer. Compara ruido, tiempos de traslado y servicios cercanos entre dos direcciones del mismo presupuesto.</p><div class="guide-grid"><a href="guia-comprar-rentar-cdmx.html">Comprar o rentar por zona <span>↗</span></a><a href="guia-plusvalia-colonias-cdmx.html">Cómo evaluar la plusvalía <span>↗</span></a><a href="necesitas.html#comprar">Definir mi búsqueda <span>↗</span></a></div></section>`);
 
 inject('necesitas.html', '</main>', `
 <section class="content shell" id="diagnostico"><p class="eyebrow">30 segundos para ordenar tus ideas</p><h2>Microdiagnóstico</h2><div class="diagnosis-switch" role="group" aria-label="Selecciona una ruta"><button type="button" data-path="comprar" class="active" aria-pressed="true">Comprar</button><button type="button" data-path="vender" aria-pressed="false">Vender</button><button type="button" data-path="rentar" aria-pressed="false">Rentar</button></div>
@@ -74,13 +70,6 @@ const faqSchema = {
  mainEntity:faq.map(([,name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))
 };
 write('contacto.html',(faqPage.slice(0,start) + replacement + faqPage.slice(end)).replace('</head>',`<script type="application/ld+json">${JSON.stringify(faqSchema)}</script></head>`));
-inject('contacto.html','</main>',`<section class="content shell"><p class="eyebrow">Experiencias reales</p><h2>Tu opinión también ayuda.</h2><p>Las reseñas sobre asesorías, recorridos o estudios de mercado pueden contar cómo fue la atención, incluso antes de cerrar una compraventa. Solo publicaremos opiniones auténticas con permiso de sus autores.</p><div class="notice"><strong>Enlace de reseñas en preparación</strong><p>El acceso a Google Business Profile se añadirá cuando el perfil de Almendra esté creado y verificado. No mostramos testimonios inventados.</p></div></section>`);
-
-const agentSchema = {'@context':'https://schema.org','@type':'RealEstateAgent',name:'Almendra Núñez · Infinito Inmobiliario',url:'https://infinitoinmobiliario.com/',description:'Asesoría inmobiliaria en CDMX con metodología, tecnología y red comercial de KW Premier | Keller Williams.',areaServed:{'@type':'AdministrativeArea',name:'Ciudad de México'}};
-for(const file of ['index.html','conoceme.html']){
-  write(file,read(file).replace('</head>',`<script type="application/ld+json">${JSON.stringify(agentSchema)}</script></head>`));
-}
-
 const guides = [
  {slug:'guia-comprar-rentar-cdmx',title:'¿Comprar o rentar en CDMX?',intro:'Compara horizonte, liquidez y costo total antes de decidir por colonia.',sections:[
   ['¿Qué comparar primero?','El precio de compra no equivale al costo mensual. Revisa enganche, crédito, escrituración, mantenimiento, predial y reparaciones; para renta, depósito, póliza, mudanza y aumentos contractuales.'],
@@ -108,14 +97,12 @@ const guides = [
   ['¿Qué preparar para un estudio de mercado?','Ubicación, superficie, distribución, estado físico, escritura, situación sucesoria o hipotecaria y tiempos de los propietarios. El valor comercial debe sustentarse en comparables actuales.'] ],source:null}
 ];
 const base = read('herramientas.html');
-const header = base.slice(0,base.indexOf('<main>'));
+const header = base.slice(0,base.indexOf('<main>')).replace(' aria-current="page"','');
 const footer = base.slice(base.indexOf('</main>') + '</main>'.length);
 for(const guide of guides){
  const sections=guide.sections.map(([question,answer])=>`<section class="guide-section"><h2>${question}</h2><p>${answer}</p></section>`).join('');
  const source=guide.source?`<p class="source-note">Fuente complementaria: <a href="${guide.source}">consulta oficial</a>.</p>`:'';
- const html=header.replace(/<title>[^<]*<\/title>/,`<title>${guide.title} | Almendra Núñez</title>`) + `<main class="guide-page shell"><p class="eyebrow">Guía · CDMX</p><h1>${guide.title}</h1><p class="guide-intro">${guide.intro}</p><p class="legal-note">Contenido orientativo. Confirma datos y reglas vigentes antes de una operación.</p><div class="guide-body">${sections}</div>${source}<div class="guide-end"><a class="text-link" href="necesitas.html">Iniciar diagnóstico</a><a class="text-link" href="herramientas.html">Todas las guías</a></div></main>`+footer;
+ const html=header.replace(/<meta name="description"[^>]+>/,'<meta name="description" content="'+guide.intro+'">').replace(/<title>[^<]*<\/title>/,`<title>${guide.title} | Almendra Núñez</title>`) + `<main class="guide-page shell"><p class="eyebrow">Guía · CDMX</p><h1>${guide.title}</h1><p class="guide-intro">${guide.intro}</p><p class="legal-note">Contenido orientativo. Confirma datos y reglas vigentes antes de una operación.</p><div class="guide-body">${sections}</div>${source}<div class="guide-end"><a class="text-link" href="necesitas.html">Iniciar diagnóstico</a><a class="text-link" href="herramientas.html">Todas las guías</a></div></main>`+footer;
  write(guide.slug+'.html',html);
 }
 
-const home = read("index.html");
-write("index.html", home.replace("</main>", `<section class="home-contact"><div class="shell"><p class="eyebrow">Infinito Inmobiliario</p><h2>Hablemos de<br>tu siguiente etapa.</h2><p>Una buena decisi?n comienza con una conversaci?n.</p><a class="button-light" href="contacto.html">Contactar a Almendra ?</a></div></section></main>`));
