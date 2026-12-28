@@ -27,7 +27,7 @@ const schema={'@context':'https://schema.org','@type':f.startsWith('guia-')?'Art
 if(schema['@type']==='Article')schema.headline=title.split(' |')[0];
 html=html.replace('</head>','<link rel="canonical" href="'+url(f)+'"><link rel="icon" href="icon.svg"><meta property="og:url" content="'+url(f)+'"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+desc+'"><meta property="og:image" content="'+root+'assets/home-infinito.jpg"><meta property="og:type" content="'+(f.startsWith('guia-')?'article':'website')+'"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">'+JSON.stringify(schema)+'</script></head>');
 fs.writeFileSync(f,polish(html,f))}
-fs.writeFileSync('icon.svg',mark.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('currentColor','#517965'));
+fs.writeFileSync('icon.svg',mark.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('currentColor','#b40101'));
 fs.writeFileSync('robots.txt','User-agent: *\nAllow: /\nSitemap: '+root+'sitemap.xml\n');
 fs.writeFileSync('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+files.map(f=>'<url><loc>'+url(f)+'</loc></url>').join('\n')+'</urlset>')}
 
