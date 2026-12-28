@@ -96,3 +96,4 @@ for(const [oldPage,target] of [['asesora.html','conoceme']]){
 await import('./enrich.mjs');
 
 finish(pages);
+await import('./portal.mjs');
