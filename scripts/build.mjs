@@ -1,3 +1,4 @@
+import {owner} from './asesoria.mjs';
 import fs from 'node:fs';
 
 import {home,services,extra,contact,logo,finish} from './marca.mjs';
@@ -12,7 +13,7 @@ const nav = [
 const brand = 'Almendra Núñez <span>•</span> Infinito Inmobiliario';
 const support = 'Asesoría personalizada en bienes raíces en CDMX, respaldada por la metodología, tecnología y red comercial de KW Premier | Keller Williams.';
 const disclaimer = 'Cálculo estimado con fines informativos; la liquidación definitiva siempre la determina el notario público al día de la firma.';
-const pages = [...extra,
+const pages = [owner,...extra,
   {
     file:'index.html', title:'Bienes raíces en CDMX | Venta y renta de casas y departamentos', eyebrow:'Bienes raíces en Ciudad de México',
     headline:'<span>Un espacio.</span> <em>Infinitas posibilidades.</em>',
@@ -86,7 +87,7 @@ function escape(value){return value.replaceAll('&','&amp;').replaceAll('"','&quo
 for(const page of pages){
   const links=nav.map(([url,label])=>`<a href="${url}"${page.file===url?' aria-current="page"':''}${url==='contacto.html'?' class="nav-cta"':''}>${label}</a>`).join('');
   const hero=`<section class="${page.file==='index.html'?'hero':'page-hero'} shell"><p class="eyebrow reveal">${page.eyebrow}</p><h1 class="reveal">${page.headline}</h1><div class="${page.file==='index.html'?'hero-bottom':'bottom subline'} reveal"><p>${page.description}</p><a class="text-link" href="${page.href}">${page.cta}</a></div>${page.file==="index.html"?'<a class="down" href="#opciones" aria-label="Ver servicios">↓</a>':""}</section>`;
-  const html=`<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex"><meta name="description" content="${escape(page.description)}"><title>${page.title} | Almendra Núñez · Infinito Inmobiliario</title><link rel="stylesheet" href="styles.css?v=kw2"><link rel="stylesheet" href="motion.css?v=kw2"><link rel="stylesheet" href="content.css?v=kw2"><script defer src="site.js"></script><script defer src="tools.js"></script></head><body class="${page.file==='index.html'?'home':'interior'}"><header><a class="brand" href="index.html" aria-label="Almendra Núñez, inicio">${logo}</a><button class="menu-button" aria-controls="site-nav" aria-expanded="false">Menú</button><nav id="site-nav" aria-label="Navegación principal">${links}</nav></header><main>${hero}${page.body}</main><footer><a class="brand" href="index.html">${logo}</a><small>Almendra Núñez · KW Premier · CDMX</small><div class="links"><a href="conoceme.html">Conóceme</a><a href="herramientas.html">Herramientas</a><a href="contacto.html#faq">Preguntas frecuentes</a></div></footer></body></html>`;
+  const html=`<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex"><meta name="description" content="${escape(page.description)}"><title>${page.title} | Almendra Núñez · Infinito Inmobiliario</title><link rel="stylesheet" href="styles.css?v=kw3"><link rel="stylesheet" href="motion.css?v=kw3"><link rel="stylesheet" href="content.css?v=kw3"><script defer src="site.js"></script><script defer src="tools.js"></script></head><body class="${page.file==='index.html'?'home':'interior'}"><header><a class="brand" href="index.html" aria-label="Almendra Núñez, inicio">${logo}</a><button class="menu-button" aria-controls="site-nav" aria-expanded="false">Menú</button><nav id="site-nav" aria-label="Navegación principal">${links}</nav></header><main>${hero}${page.body}</main><footer><a class="brand" href="index.html">${logo}</a><small>Almendra Núñez · KW Premier · CDMX</small><div class="links"><a href="conoceme.html">Conóceme</a><a href="herramientas.html">Herramientas</a><a href="contacto.html#faq">Preguntas frecuentes</a></div></footer></body></html>`;
   fs.writeFileSync(page.file,html);
 }
 for(const [oldPage,target] of [['asesora.html','conoceme']]){

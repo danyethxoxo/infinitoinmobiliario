@@ -34,3 +34,4 @@ const clean=location.pathname.slice(1).replace(/\.html$/,'');
 const target=legacy[clean]?.[location.hash.slice(1)];
 if(typeof target==='string')location.replace('/'+target+location.search);
 else if(location.pathname.endsWith('.html')&&location.protocol.startsWith('http'))history.replaceState(null,'','/'+(clean==='index'?'':clean)+location.search+location.hash);
+document.querySelector('[data-print]')?.addEventListener('click',()=>window.print());

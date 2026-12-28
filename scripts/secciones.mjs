@@ -1,3 +1,4 @@
+import {information} from './asesoria.mjs';
 ﻿import fs from 'node:fs';
 const sub=[
 ['contacto','faq','preguntas-frecuentes','Preguntas frecuentes','Documentos, comisiones y tiempos para vender o comprar en CDMX.'],
@@ -39,5 +40,5 @@ html=html.replace(/href="([\w-]+)\.html#([\w-]+)"/g,(all,p,id)=>{const row=sub.f
 if(slug==='index'){
   html=html.replace('<head>', '<head><script>if(/^[/]index[.]html$/i.test(location.pathname)&&location.protocol.startsWith("http"))location.replace("/"+location.search+location.hash)</script>');
 }
-return html.replace('src="site.js"', 'src="site.js?v=a158992"');
+return information(html,slug).replace('src="site.js"', 'src="site.js?v=kw3"');
 }
