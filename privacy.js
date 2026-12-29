@@ -1,6 +1,8 @@
 /* Consentimiento básico. Ninguna petición a Google antes de aceptar. */
 (() => {
   'use strict';
+  const english = document.documentElement.lang.startsWith('en');
+  const say = (es,en) => english ? en : es;
   const id = document.currentScript.dataset.ga || '';
   const key = 'infinito:privacidad';
   const version = 1;
@@ -84,11 +86,11 @@
       if (loaded && previous === 'yes') gtag('consent','update',{...denyAds,analytics_storage:'denied'});
       forgetCookies();
     }
-    const status = !id ? 'La medición está desactivada en este sitio. No se cargan cookies de Google Analytics.' :
-      restricted ? 'Respetamos la señal de privacidad de tu navegador. La medición está desactivada.' :
-      choice === 'yes' ? 'Aceptaste la medición de visitas y clics de contacto. Puedes retirar el permiso con el botón Rechazar.' :
-      choice === 'no' ? 'Rechazaste la medición. No se enviarán nuevas estadísticas.' :
-      'Medición desactivada. Si aceptas, Google Analytics utilizará cookies para medir visitas y clics de contacto.';
+    const status = !id ? say('La medición está desactivada en este sitio. No se cargan cookies de Google Analytics.','Analytics is off on this site. No Google Analytics cookies are loaded.') :
+      restricted ? say('Respetamos la señal de privacidad de tu navegador. La medición está desactivada.','We respect your browser’s privacy signal. Analytics is off.') :
+      choice === 'yes' ? say('Aceptaste la medición de visitas y clics de contacto. Puedes retirar el permiso con el botón Rechazar.','You allowed us to measure visits and clicks on contact links. Choose Decline to withdraw permission.') :
+      choice === 'no' ? say('Rechazaste la medición. No se enviarán nuevas estadísticas.','You declined analytics. No further statistics will be sent.') :
+      say('Medición desactivada. Si aceptas, Google Analytics utilizará cookies para medir visitas y clics de contacto.','Analytics is off. If you agree, Google Analytics will use cookies to measure visits and clicks on contact links.');
     document.querySelectorAll('[data-analytics-status]').forEach(p => {p.textContent = status;});
     banner.hidden = !available || !!choice;
     panel.querySelector('.choices').hidden = !available;

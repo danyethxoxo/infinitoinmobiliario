@@ -5,6 +5,8 @@ Sitio estático de Infinito Inmobiliario para Almendra Nuñez. Trabajar desde es
 | Necesidad | Fuente |
 | --- | --- |
 | Rutas, SEO, metadatos, sitemap y plantillas | scripts/build.mjs |
+| Idiomas ES/EN, rutas alternas y traducciones | scripts/rutas.mjs, scripts/idiomas.mjs, scripts/en.json |
+| Alcaldías y municipios de INEGI | scripts/municipios.mjs |
 | Marca, iconos, WhatsApp, navegación y pie | scripts/marca.mjs |
 | Portada, servicios, contacto, zonas y preguntas | scripts/asesoria.mjs, scripts/contenido.mjs |
 | Blog, artículos y guías | scripts/portal.mjs, scripts/articulos.mjs, scripts/contenido.mjs |
@@ -25,6 +27,7 @@ Sitio estático de Infinito Inmobiliario para Almendra Nuñez. Trabajar desde es
 ## Flujo
 
 - Modificar HTML en sus generadores. Ejecutar `node scripts/build.mjs` y `node scripts/verificar.mjs` desde la raíz y revisar los resultados antes de publicar.
+- Revisar textos de plantillas en ambos idiomas con `node scripts/build.mjs --mensajes`. Mantener también en inglés los estados interactivos. Las páginas de `en/` son archivos generados.
 - CSS y JS independientes requieren subir la versión de caché en `scripts/build.mjs` si se quiere forzar su actualización al publicar.
 - Mantener accesibles las rutas sin extensión y la redirección de `/asesora`. Conservar la identidad negra, blanca y roja y la fotografía principal proporcionada por el usuario.
 - Buscar por selector o ruta antes de consultar archivos largos. Comprobar sintaxis con `node --check` y verificar los cambios visuales por HTTP en escritorio y móvil.

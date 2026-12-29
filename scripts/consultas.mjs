@@ -1,4 +1,4 @@
-import {areas} from './contenido.mjs';
+import {regions} from './municipios.mjs';
 import {icon, phone, email, whatsapp, esc} from './marca.mjs';
 
 // Los mismos campos de operación, zona e importe alimentan las dos vías de contacto.
@@ -29,16 +29,26 @@ function controls(){
  ${modes.map(([id,label,description],i)=>`<div class="mode-choice" role="option" id="mode-${id}" aria-selected="${i===0}" data-mode-key="${id}">${symbol(id)}<div><strong>${label}</strong><small>${description}</small></div>${icon('check')}</div>`).join('')}
  </div></div>
  <div class="query-part zone-part">
- <label class="query-label" for="zone" id="zone-title">¿En qué alcaldía quieres comprar?</label>
+ <label class="query-label" for="zone" id="zone-title">¿Dónde quieres comprar?</label>
  <div class="query-control">${icon('pin')}<input id="zone" name="zone" type="text" maxlength="80" required placeholder="Alcaldía o municipio" autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="zones" aria-autocomplete="list" aria-describedby="zone-note">
  <button class="zone-toggle" type="button" tabindex="-1" aria-label="Ver zonas" aria-controls="zones">${icon('down')}</button></div>
- <div hidden class="option-panel" id="zones" role="listbox" aria-labelledby="zone-title">
- ${[areas.slice(0,16),areas.slice(16)].map((list,g)=>`<div role="group" aria-labelledby="group-${g}"><span class="zone-heading" id="group-${g}">${g?'Estado de México':'Ciudad de México'}</span>${list.map((z,i)=>`<div id="place-${g}-${i}" role="option" data-place="${esc(z)}" aria-selected="false">${esc(z)}${icon('check')}</div>`).join('')}</div>`).join('')}
+ <div hidden class="option-panel place-panel" id="zone-menu">
+ <div class="region-select" role="group" aria-label="Filtrar por ubicación">
+ <button type="button" data-scope="all" aria-pressed="true">Todas</button>
+ <button type="button" data-scope="0" aria-pressed="false">CDMX</button>
+ <button type="button" data-scope="1" aria-pressed="false">Edomex</button>
+ </div><p id="no-zone" hidden>Sin coincidencias. Puedes escribir tu zona.</p><div id="zones" role="listbox" aria-labelledby="zone-title">
+ ${regions.map((list,g)=>`<div role="group" data-region="${g}" aria-labelledby="group-${g}"><span class="zone-heading" id="group-${g}">${g?'Estado de México':'Ciudad de México'}</span>${list.map(([code,z])=>`<div id="place-${code}" role="option" data-place="${esc(z)}" aria-selected="false">${esc(z)}</div>`).join('')}</div>`).join('')}
  <div hidden role="option" id="custom-zone" data-place="" aria-selected="false"><span></span>${icon('check')}</div>
- </div><span id="zone-note" class="sr">Escribe tu zona o elige una opción. También puedes ingresar otro municipio.</span></div>
+ </div></div><span id="zone-note" class="sr">Busca entre 16 alcaldías y 125 municipios. También puedes escribir tu colonia.</span></div>
  <div class="query-part amount-part">
  <label class="query-label" for="high" id="price-title">Presupuesto máximo</label>
- <div class="query-control"><span class="max-word">Hasta</span><span>$</span><input id="high" name="high" data-pesos inputmode="decimal" autocomplete="off" maxlength="17" placeholder="3,000,000" required aria-describedby="money-unit"><span class="money-suffix" id="money-unit">MXN</span></div>
+ <div class="query-control"><span id="currency-sign" aria-hidden="true">$</span><input id="high" name="high" data-pesos inputmode="decimal" autocomplete="off" maxlength="17" required aria-describedby="money-unit">
+ <button type="button" id="currency-choice" role="combobox" aria-haspopup="listbox" aria-label="Moneda" aria-controls="currencies" aria-expanded="false"><span id="money-unit">MXN</span>${icon('down')}</button></div>
+ <input name="currency" type="hidden" value="MXN">
+ <div id="currencies" role="listbox" aria-label="Moneda del importe" hidden class="option-panel">
+ ${[['MXN','Peso mexicano','$'],['USD','Dólar estadounidense','$'],['EUR','Euro','€']].map(([code,name,sign])=>`<div role="option" id="unit-${code}" data-currency="${code}" data-symbol="${sign}" aria-selected="${code==='MXN'}"><strong>${code}</strong><span>${name}</span>${icon('check')}</div>`).join('')}
+ </div>
  </div></div>
  <p id="pricing-tip" hidden>¿Aún no lo sabes? Puedes dejarlo en blanco. Juntos comparamos propiedades de tu zona para definir el precio de salida.</p>`;
 }
@@ -67,7 +77,7 @@ export function leadPage(){
  <h2 id="inquiry-heading">Tu solicitud de asesoría</h2>
  <label>¿Cómo te llamas?<input name="client" autocomplete="given-name" maxlength="60" required placeholder="Tu nombre"></label>
  ${controls()}
- <label>Tipo de propiedad<select name="property"><option>Casa</option><option>Departamento</option><option>Local comercial</option><option>Oficina</option><option>Terreno</option><option>Otro</option><option selected>Por definir</option></select></label>
+ <label>Tipo de propiedad<select name="property">${['Casa','Departamento','Local comercial','Oficina','Terreno','Otro','Por definir'].map((type,i)=>`<option value="${type}"${i===6?' selected':''}>${type}</option>`).join('')}</select></label>
  <label>¿Qué más te gustaría contarme? <small>(opcional)</small><textarea name="details" rows="3" maxlength="450" aria-describedby="detail-note" placeholder="Colonia, recámaras, fechas o algo que sea importante para ti."></textarea></label>
  <p id="detail-note" class="note">Evita incluir identificaciones, datos bancarios o la dirección exacta.</p>
  <fieldset class="via"><legend>¿Cómo quieres enviar tu consulta?</legend>

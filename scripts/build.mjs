@@ -1,8 +1,10 @@
 import fs from 'node:fs';
+import {english,englishMarkup,englishSchema,verifyLanguages,reportOnly} from './idiomas.mjs';
+import {pathFor,routesEN} from './rutas.mjs';
 import {leadPage} from './consultas.mjs';
 import {google,owner,office} from './config.mjs';
 import {legalPages,consentUI} from './legal.mjs';
-import {root,mark,header,footer,email,phone,esc} from './marca.mjs';
+import {root,mark,header,languageSwitch,footer,email,phone,esc} from './marca.mjs';
 import {home,properties,about,locations,questions,services,service,serviceIndex,contact} from './asesoria.mjs';
 import {tools,hub,calculator,orientation} from './secciones.mjs';
 import {homeFAQ,faq} from './contenido.mjs';
@@ -19,7 +21,9 @@ const agent={'@type':'RealEstateAgent','@id':root+'/#infinito',name:'Infinito In
   image:root+'/assets/home-infinito.webp',logo:root+'/icon.svg',contactPoint:{'@type':'ContactPoint',name:advisor.name,contactType:'Asesoría inmobiliaria',telephone:'+'+phone,email,availableLanguage:'es'}};
 const serviceRoutes=new Set(services.map(([id])=>id));
 const pages=new Map();
-const version='20261229c';
+const relatedGuides=['exencion-isr-venta-casa','escrituracion','hipoteca','guia-casa-heredada-hipoteca','isr','poner-en-renta','guia-renta-segura'];
+const guidePaths=JSON.stringify(Object.fromEntries(relatedGuides.map(k=>[k,pathFor(k,true)])));
+const version='20261229d';
 const site={'@type':'WebSite','@id':root+'/#sitio',url:root+'/',name:agent.name,inLanguage:'es-MX'};
 const titles={
  index:'Bienes raíces en CDMX y Edomex',
@@ -69,7 +73,6 @@ function breadcrumb(id,title,section){
  }))};
 }
 function page(id,title,description,body,{section=id,image,article=false,questions=[],theme=''}={}){
- if(pages.has(id))throw Error('Ruta duplicada '+id);
  const url=root+'/'+(id==='index'?'':id),cover=id==='conoceme'?portraitURL:root+(image?'/assets/editorial-'+image+'.webp':'/assets/home-infinito.webp');
  description=descriptions[id] || description;
  const kind={formulario:'ContactPage',contacto:'ContactPage',conoceme:'AboutPage',blog:'CollectionPage',guias:'CollectionPage'};
@@ -87,36 +90,51 @@ function page(id,title,description,body,{section=id,image,article=false,question
  const structured=[schema];
  if(id!=='index')structured.push(breadcrumb(id,title,section));
  if(questions.length)structured.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))});
- const document=`<!doctype html>
-<html lang="es-MX"><head>
+ const content=`${header(id,section)}
+<main id="contenido">${['hipoteca','escrituracion','isr','diagnostico'].includes(id)?'<noscript><p class="shell fallback">Activa JavaScript para usar la herramienta o consulta a Almendra por WhatsApp.</p></noscript>':''}${body}</main>
+${footer()}
+${consentUI()}
+`;
+ for(const en of [false,true]){
+   const route=pathFor(id,en), other=pathFor(id,!en), current=root+route;
+   if(pages.has(route))throw Error('Ruta duplicada '+route);
+   const lang=en?'en':'es-MX', locale=en?'en_US':'es_MX';
+   const t=en?english:s=>s;
+   const markup=en?englishMarkup(content):content;
+   const document=`<!doctype html>
+<html lang="${lang}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(titles[id] || title)} | Infinito Inmobiliario</title>
+<title>${esc(t(titles[id] || title))} | Infinito Inmobiliario</title>
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="max-image-preview:large">
-${id==='index'&&google.siteVerification?`<meta name="google-site-verification" content="${google.siteVerification}">`:''}
-<meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${url}"><link rel="icon" href="/icon.svg">
-<meta property="og:locale" content="es_MX"><meta property="og:site_name" content="Infinito Inmobiliario">
-<meta property="og:url" content="${url}"><meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${cover}">
-<meta property="og:image:alt" content="${esc(id==='conoceme'?'Almendra Nuñez, asesora de Infinito Inmobiliario':title)}">
+${!en&&id==='index'&&google.siteVerification?`<meta name="google-site-verification" content="${google.siteVerification}">`:''}
+<meta name="description" content="${esc(t(description))}">
+<link rel="canonical" href="${current}"><link rel="icon" href="/icon.svg">
+<link rel="alternate" hreflang="es-MX" href="${url}">
+<link rel="alternate" hreflang="en" href="${root+pathFor(id,true)}">
+<link rel="alternate" hreflang="x-default" href="${url}">
+<meta property="og:locale" content="${locale}"><meta property="og:locale:alternate" content="${en?'es_MX':'en_US'}">
+<meta property="og:site_name" content="Infinito Inmobiliario">
+<meta property="og:url" content="${current}"><meta property="og:title" content="${esc(t(title))}">
+<meta property="og:description" content="${esc(t(description))}"><meta property="og:image" content="${cover}">
+<meta property="og:image:alt" content="${esc(t(id==='conoceme'?'Almendra Nuñez, asesora de Infinito Inmobiliario':title))}">
 <meta property="og:type" content="${article?'article':'website'}"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" href="/assets/dm-sans.woff2" type="font/woff2" crossorigin>
 ${['styles','content','portal','consultas','privacy','motion'].map(f=>`<link rel="stylesheet" href="/${f}.css?v=${version}">`).join('\n')}
-${structured.map(s=>`<script type="application/ld+json">${JSON.stringify(s).replaceAll('<','\\u003c')}</script>`).join('\n')}
-${id==='index'?'<script>if(/^[/]index[.]html$/i.test(location.pathname))location.replace("/"+location.search+location.hash)</script>':''}
+${structured.map(s=>`<script type="application/ld+json">${JSON.stringify(en?englishSchema(s):s).replaceAll('<','\\u003c')}</script>`).join('\n')}
+${id==='index'?`<script>if(location.pathname==="${route}index.html")location.replace("${route}"+location.search+location.hash)</script>`:''}
+${en&&['diagnostico','isr'].includes(id)?`<script type="application/json" id="guide-routes">${guidePaths}</script>`:''}
 <noscript><link rel="stylesheet" href="/fallback.css?v=${version}"></noscript>
 <script defer src="/site.js?v=${version}"></script>
 <script defer src="/privacy.js?v=${version}" data-ga="${google.measurementId}"></script>
 ${['index','propiedades','formulario'].includes(id)?`<script defer src="/consultas.js?v=${version}"></script>`:''}
 ${['hipoteca','escrituracion','isr','diagnostico','herramientas'].includes(id)?`<script defer src="/tools.js?v=${version}"></script>`:''}
 </head><body class="${theme||'interior'}" data-page="${id}">
-${header(id,section)}
-<main id="contenido">${['hipoteca','escrituracion','isr','diagnostico'].includes(id)?'<noscript><p class="shell fallback">Activa JavaScript para usar la herramienta o consulta a Almendra por WhatsApp.</p></noscript>':''}${body}</main>
-${footer()}
-${consentUI()}
+${markup.replace('<!--idioma-->',languageSwitch(en,other))}
 </body></html>`;
- pages.set(id,{document:document.replace(/[ \t]+$/gm,''),url});
+   const file=(route.endsWith('/')?route.slice(1)+'index':route.slice(1))+'.html';
+   pages.set(route,{document:document.replace(/[ \t]+$/gm,''),url:current,file});
+ }
 }
 page('index','Bienes raíces en CDMX y Estado de México','Almendra Nuñez te acompaña a comprar, vender o rentar casas, departamentos y locales comerciales en Ciudad de México y Estado de México.',home(),{theme:'home',questions:homeFAQ});
 page('conoceme','Almendra Nuñez, asesora inmobiliaria en CDMX','Conoce cómo trabaja Almendra Nuñez con el respaldo de KW Premier en la compra, venta y renta de inmuebles.',about());
@@ -133,12 +151,16 @@ tools.slice(0,4).forEach(([id,name,desc],i)=>page(id,[name,'Gastos de escriturac
 page('blog','Blog inmobiliario de CDMX y Estado de México','Guías sobre trámites, colonias, hipotecas y venta de vivienda en CDMX y Edomex.',blog());
 page('guias','Guías inmobiliarias de CDMX','Seis guías sobre crédito, compraventa, prevención de fraude y renta de vivienda.',blog(true),{section:'herramientas'});
 for(const a of [...stories,...readingList])page(a.slug,a.title,a.description,reading(a),{article:a.time?'post':'guide',section:a.time?'blog':'herramientas',image:a.image});
-for(const [id,{document}] of pages){
+verifyLanguages();
+if(reportOnly)process.exit(0);
+if(pages.size!==Object.keys(routesEN).length*2)throw Error('Revisa el número de rutas');
+fs.mkdirSync('en',{recursive:true});
+for(const [route,{document,file}] of pages){
  for(const [,path] of document.matchAll(/href="\/([^"?#]*)/g)){
-  if(!pages.has(path||'index')&&!path.includes('.'))throw Error('Enlace sin destino en '+id+': '+path);
+  if(!pages.has('/'+path)&&!path.includes('.'))throw Error('Enlace sin destino en '+route+': '+path);
  }
- if(document.match(/<h1\b/g)?.length!==1||document.includes('>undefined<'))throw Error('Contenido incompleto en '+id);
- fs.writeFileSync(id+'.html',document);
+ if(document.match(/<h1\b/g)?.length!==1||document.includes('>undefined<'))throw Error('Contenido incompleto en '+route);
+ fs.writeFileSync(file,document);
 }
 fs.writeFileSync('asesora.html','<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/conoceme"><meta name="robots" content="noindex"><link rel="canonical" href="'+root+'/conoceme"><title>Almendra Nuñez</title></head><body><a href="/conoceme">Conoce a Almendra</a></body></html>');
 fs.writeFileSync('icon.svg',mark.replaceAll('currentColor','#b40101'));

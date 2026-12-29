@@ -66,7 +66,6 @@ export const homeFAQ=[
   ]
 ];
 
-export const areas=["Álvaro Obregón","Azcapotzalco","Benito Juárez","Coyoacán","Cuajimalpa","Cuauhtémoc","Gustavo A. Madero","Iztacalco","Iztapalapa","La Magdalena Contreras","Miguel Hidalgo","Milpa Alta","Tláhuac","Tlalpan","Venustiano Carranza","Xochimilco","Naucalpan","Huixquilucan","Tlalnepantla","Atizapán de Zaragoza","Metepec","Toluca"];
 
 export const zones=[
   [

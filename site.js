@@ -1,6 +1,8 @@
 /* Navegación, filtros y formatos compartidos. */
 (() => {
   'use strict';
+  const english = document.documentElement.lang.startsWith('en');
+  const say = (es,en) => english ? en : es;
   const one = (s, root = document) => root.querySelector(s);
   const all = (s, root = document) => [...root.querySelectorAll(s)];
 
@@ -15,8 +17,16 @@
   const target = legacy[path]?.[location.hash.slice(1)];
   if (typeof target === 'string') location.replace('/' + target + location.search);
   else if (/\.html$/i.test(location.pathname) && location.protocol.startsWith('http')) {
-    history.replaceState(null, '', '/' + (path === 'index' ? '' : path) + location.search + location.hash);
+    history.replaceState(null, '', '/' + path.replace(/(^|\/)index$/, '$1') + location.search + location.hash);
   }
+
+  const otherLanguage = one('.language-switch');
+  function mirrorSection() {
+    const id = location.hash.slice(1);
+    otherLanguage.hash = id && document.getElementById(id) ? id : '';
+  }
+  window.addEventListener('hashchange',mirrorSection);
+  mirrorSection();
 
   const header = one('.top');
   const menu = one('.menu-button');
@@ -24,7 +34,7 @@
   const mobile = matchMedia('(max-width:960px)');
   function switchMenu(open) {
     menu.setAttribute('aria-expanded', String(open));
-    menu.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    menu.setAttribute('aria-label', open ? say('Cerrar menú','Close menu') : say('Abrir menú','Open menu'));
     header.classList.toggle('open', open);
   }
   menu.addEventListener('click', e => {
@@ -90,7 +100,7 @@
       if (key === 'filter') {
         one('.filter-select select').value = value;
         const visible = items.filter(item => !item.hidden).length;
-        one('#filter-status').textContent = visible + (visible === 1 ? ' artículo' : ' artículos');
+        one('#filter-status').textContent = visible + (visible === 1 ? say(' artículo',' article') : say(' artículos',' articles'));
       }
     }));
   }
@@ -105,7 +115,7 @@
     const fields = all('input', panel);
     function count() {
       const checked = fields.filter(field => field.checked).length;
-      one('output', panel).textContent = checked + ' de ' + fields.length + ' listos';
+      one('output', panel).textContent = checked + say(' de ',' of ') + fields.length + say(' listos',' complete');
     }
     panel.addEventListener('change', count);
     window.addEventListener('pageshow', count);
@@ -115,9 +125,34 @@
 
   // El importe se guarda solo en el campo visible. Se conserva la posición del cursor.
   const integer = new Intl.NumberFormat('es-MX', {maximumFractionDigits: 0});
-  function formatField(input) {
+  const typedComma = new WeakSet();
+  function formatField(input, inserted) {
     const before = input.value;
-    const raw = before.replace(/[,$\s]/g, '').replace(/MXN$/i, '');
+    const currency = input.form?.elements.currency?.value || 'MXN';
+    const marker = currency === 'EUR' ? '€' : '$';
+    const compact = before.trim().replace(/\s/g,'').toUpperCase();
+    const stripped = compact.startsWith(currency) ? compact.slice(3) : compact.endsWith(currency) ? compact.slice(0,-3) : compact;
+    const value = stripped.startsWith(marker) ? stripped.slice(1) : stripped.endsWith(marker) ? stripped.slice(0,-1) : stripped;
+    let raw = value.replaceAll(',','');
+    // El teclado decimal puede enviar una coma. Si se completa un grupo de
+    // tres cifras, la coma escrita a mano se interpreta como separador de miles.
+    if (inserted === ',' && value.endsWith(',') && !value.includes('.')) {
+      typedComma.add(input);
+      raw += '.';
+    } else if (typedComma.has(input) && /^\d+\.\d{3}$/.test(raw) && inserted?.length === 1) {
+      typedComma.delete(input);
+      raw = raw.replace('.','');
+    } else if (!value.includes('.') || inserted === '.' || inserted?.length > 1) {
+      typedComma.delete(input);
+    }
+    // Al pegar un importe completo admite tanto 1,234.56 como 1.234,56.
+    if (inserted?.length > 1) {
+      if (/^(?:\d+|\d{1,3}(?:\.\d{3})+),\d{1,2}$/.test(value)) {
+        raw = value.replaceAll('.','').replace(',','.');
+      } else if (/^\d{1,3}(?:\.\d{3}){2,}$/.test(value)) {
+        raw = value.replaceAll('.','');
+      } else if (value.includes(',') && !/^\d{1,3}(?:,\d{3})+(\.\d{0,2})?$/.test(value)) return;
+    }
     if (!/^\d*(\.\d{0,2})?$/.test(raw)) return;
     const [whole, fraction] = raw.split('.');
     const after = (whole ? integer.format(Number(whole)) : '') + (fraction === undefined ? '' : '.' + fraction);
@@ -132,7 +167,7 @@
     input.setSelectionRange(position, position);
   }
   document.addEventListener('input', e => {
-    if (e.target.matches('input[data-pesos]') && !e.isComposing) formatField(e.target);
+    if (e.target.matches('input[data-pesos]') && !e.isComposing) formatField(e.target,e.data);
   }, true);
 
   const brief = one('#brief');
@@ -140,14 +175,15 @@
     const {tema, zona, mensaje} = brief.elements;
     const topic = new URLSearchParams(location.search).get('tema');
     if ([...tema.options].some(o => o.value === topic)) tema.value = topic;
-    mensaje.addEventListener('input', () => mensaje.setCustomValidity(mensaje.value.trim() ? '' : 'Escribe tu consulta.'));
+    mensaje.addEventListener('input', () => mensaje.setCustomValidity(mensaje.value.trim() ? '' : say('Escribe tu consulta.','Enter your question.')));
     brief.addEventListener('submit', e => {
       e.preventDefault();
       const label = tema.selectedOptions[0].text;
-      const body = ['Hola, Almendra. Mi consulta es sobre ' + label.toLowerCase() + '.',
-        zona.value.trim(), mensaje.value.trim()].filter(Boolean).join('\n');
+      const body = [say('Hola, Almendra.','Hi, Almendra!'),
+        zona.value.trim() && say('Zona de interés · ','Preferred area · ') + zona.value.trim(),
+        mensaje.value.trim()].filter(Boolean).join('\n\n');
       location.href = one('a[href^="mailto:"]', one('.contact')).href +
-        '?subject=' + encodeURIComponent('Consulta inmobiliaria · ' + label) + '&body=' + encodeURIComponent(body);
+        '?subject=' + encodeURIComponent(say('Consulta inmobiliaria · ','Real estate inquiry · ') + label) + '&body=' + encodeURIComponent(body);
     });
   }
 })();

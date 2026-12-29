@@ -30,7 +30,18 @@
 .query-control[aria-expanded=true] .i-down,[aria-expanded=true]+.zone-toggle .i-down {transform:rotate(180deg)}
 .query-part:focus-within .query-label {color:var(--red)}
 .amount-part .query-control {gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.money-suffix {font-size:13px;letter-spacing:.035em;color:var(--muted);font-weight:560}
+#currency-choice {display:flex;align-items:center;justify-content:center;flex:none;gap:6px;min-height:36px;padding:0 9px 0 12px;border-radius:10px;font-size:14px;letter-spacing:.012em;color:var(--ink);font-weight:610;background:#1010140b}
+#currency-choice .i-down {width:16px;height:16px}
+#currency-choice[aria-expanded=true] {background:var(--ink);color:white}
+#currency-choice[aria-expanded=true] .i-down {transform:rotate(180deg)}
+#currencies {inset-inline:auto 0;min-width:min(275px,76vw)}
+#currencies [role=option] {gap:13px;min-height:54px}
+#currencies strong {font-size:15px;min-width:37px}
+#currencies span {font-size:14px;white-space:normal;font-weight:460}
+#finder #currencies {left:auto;right:0;width:max(100%,268px)}
+#finder .query-control:has(#currency-choice[aria-expanded=true]) {box-shadow:none}
+#currency-sign {font-weight:580}
+.amount-part .query-control {cursor:text}
 .option-panel {position:absolute;z-index:6;top:calc(100% + 9px);left:0;width:100%;padding:6px;border:1px solid #14141812;border-radius:20px;color:var(--ink);background:white;box-shadow:0 6px 18px #0001,0 20px 62px -14px #1616184f;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c6c6c9 transparent;text-align:left;max-height:318px}
 .option-panel.above {bottom:calc(100% + 9px);top:auto}
 .option-panel [role=option] {display:flex;align-items:center;gap:12px;min-height:44px;padding:9px 13px;font-size:16px;font-weight:490;line-height:1.3;border-radius:14px;cursor:pointer;overflow-wrap:anywhere}
@@ -43,8 +54,13 @@
 .mode-choice .property-icon {width:30px;height:30px;flex:none}
 .mode-choice strong {font-size:17px;font-weight:620}
 .mode-choice small {display:block;color:var(--muted);font-weight:440;font-size:13px;margin-top:3px}
+.region-select {position:sticky;top:-6px;z-index:1;display:flex;gap:4px;background:#fff;padding:7px 4px 8px;border-bottom:1px solid #0001}
+.region-select button {flex:1;min-height:36px;border-radius:10px;font-size:14px;font-weight:560;color:var(--muted);padding:4px}
+.region-select button[aria-pressed=true] {background:var(--ink);color:white}
+#zones [aria-selected=true]::after {content:"";width:7px;height:13px;flex:none;margin-inline:auto 6px;transform:rotate(45deg) translateY(-2px);border:solid var(--red);border-width:0 2px 2px 0}
+#no-zone {color:var(--muted);font-size:14px;line-height:1.4;padding:10px 13px}
 .zone-heading {display:block;padding:13px 13px 7px;font-size:13px;line-height:1.25;letter-spacing:.012em;color:var(--muted);font-weight:620}
-#zones [role=group]+[role=group] {border-top:1px solid var(--line);margin-top:6px}
+#zones [role=group]:not([hidden])+[role=group] {border-top:1px solid var(--line);margin-top:6px}
 #pricing-tip,.query-error {font-size:14px;font-weight:490;line-height:1.45;letter-spacing:-.01em}
 #pricing-tip {color:var(--muted)}
 .query-error {color:var(--hover);font-weight:580}
@@ -104,6 +120,7 @@
   #finder .approval {margin-top:1px;line-height:1.42}
   #finder .query-submit {width:100%;order:4;margin-top:13px;min-height:48px}
   #finder .option-panel,#finder #operations {width:calc(100% + 16px);left:-8px;top:100%;border-radius:17px}
+  #finder #currencies {inset-inline:auto -8px;width:calc(100% + 16px);min-width:0}
   #finder .option-panel.above,#finder #operations.above {bottom:100%;top:auto}
   .hero-inner,.search-hero .hero-inner {padding-top:calc(var(--bar) + 35px);gap:24px}
   .hero-type h1 {font-size:clamp(38px,11.25vw,64px)}
@@ -175,6 +192,7 @@ body[data-page=formulario] main {background:linear-gradient(#fff 0,#f6f6f8 550px
 @media(hover:hover) and (pointer:fine) {
   .tile:hover .property-icon {transform:translateY(-3px) scale(1.06)}
   .tool-card:hover .tool-label:after {transform:scaleX(1)}
+  #currency-choice:hover:not([aria-expanded=true]),.region-select button:not([aria-pressed=true]):hover {background:#e5e5e9;color:var(--red)}
   .option-panel [role=option]:hover {background:#f2f2f5}
   .option-panel [aria-selected=true]:hover {background:#fff0ef}
   .query-part:hover .query-label,.share-form a:hover,.copy-form:hover,.lead-profile:hover strong,.approval a:hover {color:var(--hover)}

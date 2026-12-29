@@ -1,4 +1,4 @@
-import {owner,officeAddress,officeHours,officeSite,updated,google} from './config.mjs';
+import {owner,officeAddress,officeHours,officeSite,updated} from './config.mjs';
 import {email,icon} from './marca.mjs';
 
 const emailLink = `<a href="mailto:${email}">${email}</a>`;
@@ -39,10 +39,11 @@ const privacy = [
 
 const cookies = [
   ['Tú decides',`<p>Puedes navegar, calcular y pedir asesoría con la medición desactivada. Para cambiar tu elección usa las preferencias del pie de página, incluso si antes habías aceptado.</p>
-  <p class="legal-status" data-analytics-status aria-live="polite">${google.measurementId ? 'La medición requiere tu autorización.' : 'Google Analytics está desactivado en este sitio.'}</p>${settings}
+  <p class="legal-status" data-analytics-status aria-live="polite">Google Analytics está desactivado de forma predeterminada.</p>${settings}
   <noscript>Sin JavaScript, la medición permanece apagada.</noscript>`],
   ['Servicios necesarios',`<p>El alojamiento lo proporciona GitHub Pages. Por seguridad, este servicio registra la IP de las visitas, como se explica en su ${external('https://docs.github.com/es/pages/getting-started-with-github-pages/what-is-github-pages#recopilaci%C3%B3n-de-datos','documentación de alojamiento')}. El sitio utiliza fuentes e imágenes alojadas aquí.</p>
   <ul><li><strong>Entre calculadoras.</strong> Si pulsas «Usar este precio», se conserva el importe en <code>sessionStorage</code> de esta pestaña con la clave <code>infinito:precio</code>. La siguiente calculadora lo retira al leerlo y solo admite valores guardados hace menos de dos minutos. Si interrumpes el cambio, cerrar la pestaña elimina el almacenamiento de sesión.</li>
+  <li><strong>Al cambiar de idioma.</strong> En el buscador y el formulario, la clave de la alcaldía o municipio elegido y el importe válido pasan a la otra versión con <code>infinito:idioma</code> en esta pestaña. La página de destino retira los datos al leerlos y solo los acepta durante un minuto. El nombre, los textos libres y el permiso de contacto quedan fuera de este cambio.</li>
   <li><strong>Tu elección.</strong> Al guardar una decisión sobre analítica, <code>infinito:privacidad</code> en el almacenamiento local conserva la opción, la versión del aviso y la fecha durante 180 días. Si bloqueas el almacenamiento, puede ser necesario volver a elegir al cambiar de página.</li></ul>`],
   ['Analítica opcional',`<p>Cuando está configurado y aceptas, Google Analytics 4 ayuda a saber qué páginas se visitan y cuántas veces se solicita abrir una vía de contacto. Los clics no confirman el envío de un mensaje. Google puede procesar identificadores del navegador, tipo de dispositivo, idioma, origen de visitas desde buscadores o redes sociales y ubicación aproximada derivada de la conexión.</p>
   <p>La configuración limita las cookies <code>_ga</code> y <code>_ga_…</code> a 180 días, según las restricciones de tu navegador. No utilizamos funciones de publicidad ni enviamos a Analytics el nombre, el mensaje, el presupuesto o la zona que escribas. Consulta ${external('https://policies.google.com/technologies/partner-sites?hl=es','cómo usa Google la información de sitios asociados')}.</p>

@@ -1,6 +1,9 @@
 /* Recursos de Infinito. Los cálculos se ejecutan en el dispositivo. */
 (() => {
   'use strict';
+  const english = document.documentElement.lang.startsWith('en');
+  const say = (es,en) => english ? en : es;
+  const locale = english ? 'en-US' : 'es-MX';
   const one = (s, root = document) => root.querySelector(s);
   const all = (s, root = document) => [...root.querySelectorAll(s)];
   const mxn = new Intl.NumberFormat('es-MX', {style:'currency',currency:'MXN'});
@@ -16,7 +19,9 @@
   function numeric(field) {
     const value = field.value.trim();
     if (value === '') return NaN;
-    const raw = field.hasAttribute('data-pesos') ? value.replaceAll(',', '') : value.replace(',', '.');
+    const currency = field.hasAttribute('data-pesos');
+    if (currency && value.includes(',') && !/^\d{1,3}(?:,\d{3})+(\.\d{0,2})?$/.test(value)) return NaN;
+    const raw = currency ? value.replaceAll(',', '') : value.replace(',', '.');
     return /^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(raw) ? Number(raw) : NaN;
   }
   const set = (key,text) => {
@@ -100,11 +105,11 @@
       const t = year.valueAsNumber;
       const [x,y] = point(t);
       const balance = money(loan.balance(t));
-      const yearText = t ? 'Año ' + t : 'Al contratar';
-      slider(year, t, yearText + ', saldo de ' + balance + ' pesos');
+      const yearText = t ? say('Año ','Year ') + t : say('Al contratar','At signing');
+      slider(year, t, yearText + say(', saldo de ',', balance of ') + balance + ' pesos');
       set('balance', balance);
       set('year', yearText);
-      set('term', loan.years + (loan.years === 1 ? ' año' : ' años'));
+      set('term', loan.years + (loan.years === 1 ? say(' año',' year') : say(' años',' years')));
       one('#marker').setAttribute('d', 'M' + x + ' 7V87');
       one('#point').setAttribute('cx', x);
       one('#point').setAttribute('cy', y);
@@ -141,14 +146,14 @@
         if (field.matches(':disabled')) continue;
         const v = data[key];
         const fail = msg => errors.push([field,msg]);
-        if (!Number.isFinite(v) || v < 0) fail('Revisa «' + field.closest('label').firstElementChild.textContent + '». Usa un número positivo con hasta dos decimales.');
-        else if (v > Number(field.dataset.max)) fail('El máximo para «' + field.closest('label').firstElementChild.textContent + '» es ' + decimal.format(field.dataset.max) + '.');
-        else if (key === 'price' && v < 1) fail('Indica un precio de al menos un peso.');
-        else if (key === 'initial' && v >= data.price) fail('El enganche debe ser menor que el precio del inmueble.');
-        else if (key === 'years' && (v < 1 || !Number.isInteger(v))) fail('Elige un plazo de 1 a 40 años completos.');
-        else if (key === 'percent' && v === 0) fail('Indica qué porcentaje del precio representan los gastos.');
-        else if (key === 'base' && (!v || v > data.price * data.percent / 100 + 1e-7)) fail('Los gastos con descuento deben ser positivos y no pueden superar los gastos antes de la reducción.');
-        else if (key === 'cut' && !v) fail('Indica el porcentaje de reducción confirmado por la notaría.');
+        if (!Number.isFinite(v) || v < 0) fail(say('Revisa «','Check “') + field.closest('label').firstElementChild.textContent + say('». Usa un número positivo con hasta dos decimales.','”. Enter a positive number with up to two decimal places.'));
+        else if (v > Number(field.dataset.max)) fail(say('El máximo para «','The maximum for “') + field.closest('label').firstElementChild.textContent + say('» es ','” is ') + decimal.format(field.dataset.max) + '.');
+        else if (key === 'price' && v < 1) fail(say('Indica un precio de al menos un peso.','Enter a price of at least one peso.'));
+        else if (key === 'initial' && v >= data.price) fail(say('El enganche debe ser menor que el precio del inmueble.','The down payment must be less than the property price.'));
+        else if (key === 'years' && (v < 1 || !Number.isInteger(v))) fail(say('Elige un plazo de 1 a 40 años completos.','Choose a term of 1 to 40 whole years.'));
+        else if (key === 'percent' && v === 0) fail(say('Indica qué porcentaje del precio representan los gastos.','Enter closing costs as a percentage of the purchase price.'));
+        else if (key === 'base' && (!v || v > data.price * data.percent / 100 + 1e-7)) fail(say('Los gastos con descuento deben ser positivos y no pueden superar los gastos antes de la reducción.','Eligible costs must be above zero and cannot exceed total costs before the discount.'));
+        else if (key === 'cut' && !v) fail(say('Indica el porcentaje de reducción confirmado por la notaría.','Enter the discount percentage confirmed by the notary.'));
       }
       for (const field of fields) {
         const error = errors.find(([input]) => input === field);
@@ -164,7 +169,7 @@
       one('.detail-result').hidden = !valid;
       one('[data-print]').disabled = !valid;
       one('[data-share]').disabled = !valid;
-      if (!valid) set('payment', 'Sin estimación');
+      if (!valid) set('payment', say('Sin estimación','No estimate'));
       return valid;
     }
 
@@ -184,12 +189,12 @@
         const usable = price >= 1 && p >= 0 && p < 1;
         if (usable) {
           ratio = p;
-          slider(downSlider, p*100, decimal.format(p*100) + '% del precio');
+          slider(downSlider, p*100, decimal.format(p*100) + say('% del precio','% of the price'));
         }
-        one('#pct').textContent = usable ? decimal.format(p * 100) + '% del precio' : '';
+        one('#pct').textContent = usable ? decimal.format(p * 100) + say('% del precio','% of the price') : '';
         terms.forEach(b => {
           b.setAttribute('aria-pressed', String(+b.dataset.term === years));
-          b.setAttribute('aria-label', b.dataset.term + ' años');
+          b.setAttribute('aria-label', b.dataset.term + say(' años',' years'));
         });
       }
       if (!validate(values)) return false;
@@ -212,8 +217,8 @@
         one('#before').style.width = (100 - fraction) + '%';
         one('#saved').style.width = fraction + '%';
         one('.saving-bar').classList.toggle('reduced', saving > 0);
-        set('benefit', saving ? 'Ahorras ' + decimal.format(fraction) + '% de los gastos estimados.' :
-          'Los gastos equivalen al ' + decimal.format(percent) + '% del precio del inmueble.');
+        set('benefit', saving ? say('Ahorras ','You save ') + decimal.format(fraction) + say('% de los gastos estimados.','% of estimated closing costs.') :
+          say('Los gastos equivalen al ','Closing costs are ') + decimal.format(percent) + say('% del precio del inmueble.','% of the property price.'));
       }
       return true;
     }
@@ -249,25 +254,25 @@
     const draft = one('textarea',dialog);
     one('[data-share]').addEventListener('click', () => {
       if (!update()) return;
-      const intro = loan ? 'mi crédito hipotecario' : 'los gastos de escrituración en CDMX';
-      const parts = ['Hola, Almendra. Me gustaría revisar ' + intro + '.', '',
-        'Precio del inmueble de ' + money(numeric(f.price)) + ' MXN.'];
+      const intro = loan ? say('mi crédito hipotecario','my mortgage') : say('los gastos de escrituración en CDMX','closing costs in Mexico City');
+      const parts = [say('Hola, Almendra. Me gustaría revisar ','Hi, Almendra. I’d like to discuss ') + intro + '.', '',
+        say('Precio del inmueble de ','Property price of ') + money(numeric(f.price)) + ' MXN.'];
       if (loan) {
         const years = numeric(f.years);
-        parts.push('Enganche de ' + money(numeric(f.initial)) + ', tasa anual del ' + decimal.format(numeric(f.rate)) +
-          '% y plazo de ' + years + (years === 1 ? ' año.' : ' años.'));
+        parts.push(say('Enganche de ','Down payment of ') + money(numeric(f.initial)) + say(', tasa anual del ',', annual interest rate of ') + decimal.format(numeric(f.rate)) +
+          say('% y plazo de ','% and a term of ') + years + (years === 1 ? say(' año.',' year.') : say(' años.',' years.')));
       } else {
-        parts.push('Gastos del ' + decimal.format(numeric(f.percent)) + '% sobre el precio.');
-        if (f.benefit.checked) parts.push('Reducción del ' + decimal.format(numeric(f.cut)) + '% sobre ' + money(numeric(f.base)) + '.');
+        parts.push(say('Gastos del ','Closing costs of ') + decimal.format(numeric(f.percent)) + say('% sobre el precio.','% of the purchase price.'));
+        if (f.benefit.checked) parts.push(say('Reducción del ','Discount of ') + decimal.format(numeric(f.cut)) + say('% sobre ','% on ') + money(numeric(f.base)) + '.');
       }
-      parts.push((loan ? 'Mensualidad estimada de ' : 'Gastos estimados de ') + one('[data-val=payment]').textContent + ' MXN.');
+      parts.push((loan ? say('Mensualidad estimada de ','Estimated monthly payment of ') : say('Gastos estimados de ','Estimated closing costs of ')) + one('[data-val=payment]').textContent + ' MXN.');
       draft.value = parts.join('\n');
       draft.setCustomValidity('');
       dialog.showModal();
       draft.setSelectionRange(0,0);
       draft.scrollTop = 0;
     });
-    draft.addEventListener('input', () => draft.setCustomValidity(draft.value.trim() ? '' : 'Escribe tu mensaje.'));
+    draft.addEventListener('input', () => draft.setCustomValidity(draft.value.trim() ? '' : say('Escribe tu mensaje.','Enter a message.')));
     all('[data-close]', dialog).forEach(button => button.addEventListener('click', () => dialog.close()));
     dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
     dialog.addEventListener('close', () => { draft.value = ''; one('.consent-check',dialog).checked = false; });
@@ -277,15 +282,15 @@
       for (const input of fields) {
         const n = numeric(input);
         const label = input.closest('.field');
-        let value = 'Por confirmar';
+        let value = say('Por confirmar','To be confirmed');
         if (input.getAttribute('aria-invalid') !== 'true' && Number.isFinite(n)) {
           value = input.hasAttribute('data-pesos') ? money(n) + ' MXN'
-            : input.name === 'years' ? n + (n === 1 ? ' año' : ' años') : decimal.format(n) + '%';
+            : input.name === 'years' ? n + (n === 1 ? say(' año',' year') : say(' años',' years')) : decimal.format(n) + '%';
           if (input.name === 'initial' && one('#pct').textContent) value += ' (' + one('#pct').textContent + ')';
         }
         label.dataset.paper = value;
       }
-      one('.tool-head').dataset.date = new Intl.DateTimeFormat('es-MX',{dateStyle:'long'}).format(new Date());
+      one('.tool-head').dataset.date = new Intl.DateTimeFormat(locale,{dateStyle:'long'}).format(new Date());
     }
     window.addEventListener('beforeprint', paperValues);
     const printMode = matchMedia('print');
@@ -320,7 +325,8 @@
       li.textContent = step;
       list.append(li);
     });
-    a.href = '/' + link;
+    const guideRoutes = JSON.parse(one('#guide-routes')?.textContent || '{}');
+    a.href = guideRoutes[link] || '/' + link;
     a.textContent = label;
     a.className = 'pill light';
     result.replaceChildren(h,p,list,a);
@@ -333,7 +339,7 @@
     const f = isr.elements;
     const rates = JSON.parse(one('#udi-dates').textContent);
     const reference = one('#tax-reference');
-    const day = new Intl.DateTimeFormat('es-MX',{dateStyle:'long', timeZone:'UTC'});
+    const day = new Intl.DateTimeFormat(locale,{dateStyle:'long', timeZone:'UTC'});
     const localDay = new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City'});
     const rateOfDay = () => rates[f.signed.value] ?? f.udi.valueAsNumber;
     f.signed.value = localDay.format(new Date());
@@ -344,12 +350,12 @@
       f.udi.disabled = !!official;
       const unit = rateOfDay();
       const valid = date && f.signed.validity.valid && unit > 0 && (official || f.udi.validity.valid);
-      one('#udi-caption').textContent = official ? 'Una UDI equivale a $' + official.toFixed(6) + ' MXN.' :
-        'No hay una cifra guardada para esa fecha. Puedes consultar el valor en';
+      one('#udi-caption').textContent = official ? say('Una UDI equivale a $','One UDI is worth $') + official.toFixed(6) + ' MXN.' :
+        say('No hay una cifra guardada para esa fecha. Puedes consultar el valor en','There’s no saved rate for this date. Look up the value at');
       reference.hidden = !valid;
       if (valid) {
         one('strong',reference).textContent = money(700000 * unit) + ' MXN';
-        one('small',reference).textContent = (official ? 'Banxico' : 'Valor capturado') + ' · ' + day.format(new Date(date+'T00:00:00Z'));
+        one('small',reference).textContent = (official ? 'Banxico' : say('Valor capturado','Entered value')) + ' · ' + day.format(new Date(date+'T00:00:00Z'));
       }
     }
     isr.addEventListener('input', e => {
@@ -364,26 +370,26 @@
       e.preventDefault();
       const price = numeric(f.price);
       if (!(price >= 1 && price <= 1e9)) {
-        f.price.setCustomValidity('Indica un precio en pesos de 1 a 1,000,000,000.');
+        f.price.setCustomValidity(say('Indica un precio en pesos de 1 a 1,000,000,000.','Enter a price from 1 to 1,000,000,000 pesos.'));
         f.price.reportValidity();
         return;
       }
       const home = f.home.value === 'yes';
       const prior = f.prior.value === 'yes';
-      const title = home && !prior ? 'Consulta la posible exención' : 'Prepara una revisión individual';
-      const context = 'Precio de venta que indicaste, ' + money(price) + ' MXN.';
+      const title = home && !prior ? say('Consulta la posible exención','Check whether you qualify for an exemption') : say('Prepara una revisión individual','Discuss your case with the notary');
+      const context = say('Precio de venta que indicaste, ','Your sale price is ') + money(price) + ' MXN.';
       const steps = [];
-      if (!home) steps.push('Pregunta cómo acreditar el uso como casa habitación antes de contar con una exención.');
-      if (prior) steps.push('Confirma la fecha de la última exención. Haberla usado en los tres años anteriores impide aplicar este beneficio de nuevo en ese periodo.');
-      if (home && !prior) steps.push('Lleva comprobantes de domicilio y confirma ante el fedatario que cumples el requisito de los tres años.');
+      if (!home) steps.push(say('Pregunta cómo acreditar el uso como casa habitación antes de contar con una exención.','Ask how to prove that the property is your primary residence before relying on an exemption.'));
+      if (prior) steps.push(say('Confirma la fecha de la última exención. Haberla usado en los tres años anteriores impide aplicar este beneficio de nuevo en ese periodo.','Check when you last claimed the exemption. You cannot claim it again if you used it within the previous three years.'));
+      if (home && !prior) steps.push(say('Lleva comprobantes de domicilio y confirma ante el fedatario que cumples el requisito de los tres años.','Bring proof of address and confirm with the notary that you meet the three-year requirement.'));
       if (rateOfDay() > 0) {
         const limit = 700000 * rateOfDay();
-        steps.push('Tu precio ' + (price <= limit ? 'no supera esa referencia.' : 'supera esa referencia por ' + money(price-limit) + '. El excedente no es el impuesto.'));
+        steps.push(say('Tu precio ','Your price ') + (price <= limit ? say('no supera esa referencia.','is within this limit.') : say('supera esa referencia por ','exceeds this limit by ') + money(price-limit) + say('. El excedente no es el impuesto.','. The excess is not the tax due.')));
       } else {
-        steps.push('Verifica la equivalencia de 700,000 UDIS en la fecha de firma. Puedes ingresar el valor de Banxico para comparar el monto en pesos.');
+        steps.push(say('Verifica la equivalencia de 700,000 UDIS en la fecha de firma. Puedes ingresar el valor de Banxico para comparar el monto en pesos.','Check the value of 700,000 UDIs on the signing date. Enter the rate published by Banxico to compare the amount in pesos.'));
       }
-      steps.push('Reúne la escritura de compra y las facturas de mejoras, gastos notariales y comisiones para que la notaría evalúe las deducciones.');
-      report(title,context,steps,'exencion-isr-venta-casa','Leer la guía de ISR');
+      steps.push(say('Reúne la escritura de compra y las facturas de mejoras, gastos notariales y comisiones para que la notaría evalúe las deducciones.','Gather your purchase deed and invoices for improvements, notary fees and commissions so the notary can assess possible deductions.'));
+      report(title,context,steps,'exencion-isr-venta-casa',say('Leer la guía de ISR','Read the income tax guide'));
     });
   }
 
@@ -396,23 +402,44 @@
     const options = (key,values) => values.map(([value,label]) =>
       '<label><input required type="radio" name="' + key + '" value="' + value + '"><span>' + label + '</span></label>').join('');
     const text = (key,hint) => '<label><input name="' + key + '" maxlength="80" required autocomplete="off" placeholder="' + hint + '"></label>';
+    const budget = `<div class="plan-amount">
+      <label>${say('Importe','Amount')}<span class="input-wrap"><span aria-hidden="true" data-plan-symbol>$</span>
+        <input name="budget" inputmode="decimal" data-pesos required maxlength="17" autocomplete="off"></span>
+      </label><label>${say('Moneda','Currency')}
+        <select name="currency"><option>MXN</option><option>USD</option><option>EUR</option></select>
+      </label></div>`;
+    const dimensions = `<label>${say('Superficie construida (m²)','Floor area (m²)')}
+      <input name="area" type="number" min="1" max="10000000" step="any" inputmode="decimal" required placeholder="${say('Ej. 95','e.g. 95')}">
+      </label><label>${say('Recámaras','Bedrooms')}<select name="rooms" required><option value="">${say('Selecciona','Select')}</option>
+      <option>0</option><option>1</option><option>2</option><option>3</option><option>${say('4 o más','4 or more')}</option></select></label>`;
+    const locationHint = say('Colonia, alcaldía o municipio','Neighborhood, borough or municipality');
     const paths = {
       comprar: [
-        ['¿Cuál es tu presupuesto máximo?', '<label>Importe en pesos<input name="budget" inputmode="numeric" data-pesos required maxlength="16" placeholder="Ej. 3,000,000"></label>'],
-        ['¿Cómo planeas pagar?',options('credit',[['bancario','Crédito bancario'],['infonavit','Infonavit o Cofinavit'],['contado','Recursos propios']])],
-        ['¿En qué zona te gustaría vivir?',text('zone','Colonia, alcaldía o municipio')]
+        [say('¿Cuál es tu presupuesto máximo?','What is your maximum budget?'),budget],
+        [say('¿Cómo planeas pagar?','How do you plan to pay?'),options('credit',[
+          ['bancario',say('Crédito bancario','Bank mortgage')],['infonavit',say('Infonavit o Cofinavit','Infonavit or Cofinavit')],['contado',say('Recursos propios','My own funds')]])],
+        [say('¿En qué zona te gustaría vivir?','Where would you like to live?'),text('zone',locationHint)]
       ],
       vender: [
-        ['¿Dónde está tu propiedad?',text('colony','Ej. Del Valle, Benito Juárez')],
-        ['¿Cómo es tu inmueble?','<label>Superficie construida (m²)<input name="area" type="number" min="1" max="10000000" step="any" inputmode="decimal" required placeholder="Ej. 95"></label><label>Recámaras<select name="rooms" required><option value="">Selecciona</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4 o más</option></select></label>'],
-        ['¿En qué situación está la escritura?',options('deed',[['inscrita','Escritura inscrita'],['hipoteca','Hipoteca vigente'],['sucesion','Sucesión o herencia en trámite'],['revisar','Necesito revisarlo']])]
+        [say('¿Dónde está tu propiedad?','Where is your property?'),text('colony',say('Ej. Del Valle, Benito Juárez','e.g. Del Valle, Benito Juárez'))],
+        [say('¿Cómo es tu inmueble?','Tell me about your property'),dimensions],
+        [say('¿En qué situación está la escritura?','What is the status of your deed?'),options('deed',[
+          ['inscrita',say('Escritura inscrita','Registered deed')],['hipoteca',say('Hipoteca vigente','Active mortgage')],
+          ['sucesion',say('Sucesión o herencia en trámite','Inheritance proceedings in progress')],['revisar',say('Necesito revisarlo','I need to check')]])]
       ],
       rentar: [
-        ['¿Qué necesitas hacer?',options('role',[['inquilino','Busco un inmueble para rentar'],['propietario','Quiero poner mi propiedad en renta']])],
-        ['¿En qué zona?',text('rentzone','Colonia, alcaldía o municipio')],
-        ['¿Qué te preocupa más?',options('concern',[['documentos','Documentos y requisitos'],['tiempo','Tiempo para concretar'],['seguridad','Seguridad de la operación']])]
+        [say('¿Qué necesitas hacer?','What would you like to do?'),options('role',[
+          ['inquilino',say('Busco un inmueble para rentar','Find a place to rent')],['propietario',say('Quiero poner mi propiedad en renta','Rent out my property')]])],
+        [say('¿En qué zona?','Which area?'),text('rentzone',locationHint)],
+        [say('¿Qué te preocupa más?','What concerns you most?'),options('concern',[
+          ['documentos',say('Documentos y requisitos','Paperwork and requirements')],['tiempo',say('Tiempo para concretar','Time to sign a lease')],
+          ['seguridad',say('Seguridad de la operación','A safe rental process')]])]
       ]
     };
+    function updateSymbol() {
+      const sign = one('[data-plan-symbol]',box);
+      if (sign) sign.textContent = pathForm.elements.currency.value === 'EUR' ? '€' : '$';
+    }
     const drafts = {comprar:{}, vender:{}, rentar:{}};
     let mode = 'comprar';
     let step = 0;
@@ -425,16 +452,18 @@
         if (el.type === 'radio') el.checked = saved[el.name] === el.value;
         else if (saved[el.name]) el.value = saved[el.name];
       });
-      one('#step-label').textContent = 'Pregunta ' + (step + 1) + ' de 3';
+      updateSymbol();
+      one('#step-label').textContent = say('Pregunta ','Question ') + (step + 1) + say(' de 3',' of 3');
       one('.step-line>div').style.width = (step + 1) * 100 / 3 + '%';
       back.disabled = step === 0;
-      next.firstChild.textContent = step === 2 ? 'Ver mi plan ' : 'Continuar ';
+      next.firstChild.textContent = step === 2 ? say('Ver mi plan ','View my plan ') : say('Continuar ','Continue ');
       if (focus) one('legend',box).focus({preventScroll:true});
     }
     pathForm.addEventListener('input', e => {
       const el = e.target;
       el.setCustomValidity('');
       drafts[mode][el.name] = el.value.trim();
+      if (el.name === 'currency') updateSymbol();
       clearResult();
     });
     tabs.forEach(tab => tab.addEventListener('click', () => {
@@ -456,12 +485,12 @@
       for (const [name,value] of new FormData(pathForm)) {
         const el = pathForm.elements[name];
         if (!value.trim()) {
-          el.setCustomValidity('Escribe una zona de interés.');
+          el.setCustomValidity(say('Escribe una zona de interés.','Enter an area of interest.'));
           el.reportValidity();
           return;
         }
         if (name === 'budget' && !(numeric(el) >= 1 && numeric(el) <= 1e9)) {
-          el.setCustomValidity('Indica tu presupuesto en pesos de 1 a 1,000,000,000.');
+          el.setCustomValidity(say('Indica un presupuesto de 1 a 1,000,000,000.','Enter a budget between 1 and 1,000,000,000.'));
           el.reportValidity();
           return;
         }
@@ -475,40 +504,42 @@
       if (mode === 'comprar') {
         const cash = data.credit === 'contado';
         const plan = {
-          contado:'Confirma cuánto efectivo quedará después de separar gastos de cierre y mudanza.',
-          infonavit:'Revisa tu precalificación y el saldo de tu Subcuenta de Vivienda antes de agendar visitas.',
-          bancario:'Compara la mensualidad, los seguros y el costo anual total de al menos dos propuestas.'
+          contado:say('Confirma cuánto efectivo quedará después de separar gastos de cierre y mudanza.','Check how much cash you’ll have left after setting aside closing and moving costs.'),
+          infonavit:say('Revisa tu precalificación y el saldo de tu Subcuenta de Vivienda antes de agendar visitas.','Check your prequalification and housing subaccount balance before scheduling viewings.'),
+          bancario:say('Compara la mensualidad, los seguros y el costo anual total de al menos dos propuestas.','Compare the monthly payment, insurance and total annual cost of at least two offers.')
         };
-        report('Tu plan de compra','Buscas en ' + data.zone + ' con un máximo de $' + data.budget + ' MXN.',[
+        const price = (data.currency === 'EUR' ? '€' : '$') + data.budget + ' ' + data.currency;
+        report(say('Tu plan de compra','Your buying plan'),
+          say('Buscas en ','You’re looking in ') + data.zone + say(' con un máximo de ',' with a budget of up to ') + price + '.',[
           plan[data.credit],
-          'Pide a la notaría una estimación de gastos de escrituración y resérvalos en tu presupuesto.',
-          'Visita la zona en tus horarios habituales. Compara el estado del inmueble y los gastos de mantenimiento.'
-        ],cash ? 'escrituracion' : 'hipoteca',cash ? 'Estimar escrituración' : 'Simular mi crédito');
+          say('Pide a la notaría una estimación de gastos de escrituración y resérvalos en tu presupuesto.','Ask the notary for an estimate of closing costs and set aside that amount.'),
+          say('Visita la zona en tus horarios habituales. Compara el estado del inmueble y los gastos de mantenimiento.','Visit the neighborhood at the times you’d normally be there. Compare property condition and maintenance fees.')
+        ],cash ? 'escrituracion' : 'hipoteca',cash ? say('Estimar escrituración','Estimate closing costs') : say('Simular mi crédito','Estimate my mortgage'));
       } else if (mode === 'vender') {
         const review = {
-          inscrita:'Contrasta los datos de la escritura con el predial y prepara los comprobantes de pago.',
-          hipoteca:'Solicita al acreedor el saldo actualizado y consulta la cancelación de la hipoteca con la notaría.',
-          sucesion:'Confirma con la notaría quién puede intervenir en la venta y en qué etapa está la sucesión.',
-          revisar:'Ubica la escritura y verifica con la notaría la titularidad y posibles gravámenes.'
+          inscrita:say('Contrasta los datos de la escritura con el predial y prepara los comprobantes de pago.','Compare the details on the deed with the property tax bill and gather your receipts.'),
+          hipoteca:say('Solicita al acreedor el saldo actualizado y consulta la cancelación de la hipoteca con la notaría.','Request the outstanding balance from the lender and discuss the release of the mortgage with the notary.'),
+          sucesion:say('Confirma con la notaría quién puede intervenir en la venta y en qué etapa está la sucesión.','Ask the notary who can participate in the sale and how far the inheritance proceedings have progressed.'),
+          revisar:say('Ubica la escritura y verifica con la notaría la titularidad y posibles gravámenes.','Locate the deed and ask the notary to verify ownership and check for liens.')
         };
         const special = ['hipoteca','sucesion'].includes(data.deed);
-        report('Tu plan de venta', data.colony + ' · ' + data.area + ' m² · ' + data.rooms + (data.rooms === '1' ? ' recámara' : ' recámaras'),[
+        report(say('Tu plan de venta','Your selling plan'), data.colony + ' · ' + data.area + ' m² · ' + data.rooms + (data.rooms === '1' ? say(' recámara',' bedroom') : say(' recámaras',' bedrooms')),[
           review[data.deed],
-          'Compara inmuebles de la zona con superficie, antigüedad y estado similares. Distingue el precio de oferta del precio de cierre.',
-          'Calcula el monto que recibirías después de los gastos, impuestos y adeudos pendientes.'
-        ],special ? 'guia-casa-heredada-hipoteca' : 'isr',special ? 'Revisar casos especiales' : 'Revisar exención de ISR');
+          say('Compara inmuebles de la zona con superficie, antigüedad y estado similares. Distingue el precio de oferta del precio de cierre.','Compare nearby properties of similar size, age and condition. Check both asking prices and final sale prices.'),
+          say('Calcula el monto que recibirías después de los gastos, impuestos y adeudos pendientes.','Estimate your proceeds after expenses, taxes and outstanding debts.')
+        ],special ? 'guia-casa-heredada-hipoteca' : 'isr',special ? say('Revisar casos especiales','Explore special cases') : say('Revisar exención de ISR','Check the income tax exemption'));
       } else {
         const owner = data.role === 'propietario';
         const concern = {
-          tiempo:'Fija fechas de visita, firma, entrega de llaves y lectura de medidores.',
-          seguridad:'Verifica identidad, facultades para arrendar y condiciones de devolución del depósito antes de cualquier pago.',
-          documentos:'Pide la lista de documentos y confirma las garantías solicitadas por escrito.'
+          tiempo:say('Fija fechas de visita, firma, entrega de llaves y lectura de medidores.','Set dates for viewings, lease signing, key handover and meter readings.'),
+          seguridad:say('Verifica identidad, facultades para arrendar y condiciones de devolución del depósito antes de cualquier pago.','Verify identities, the right to rent out the property and deposit refund terms before any payment.'),
+          documentos:say('Pide la lista de documentos y confirma las garantías solicitadas por escrito.','Request the document checklist and confirm the required guarantees in writing.')
         };
-        report(owner ? 'Tu plan como propietario' : 'Tu plan como inquilino','Zona de interés en ' + data.rentzone + '.',[
+        report(owner ? say('Tu plan como propietario','Your plan as a landlord') : say('Tu plan como inquilino','Your plan as a tenant'),say('Zona de interés en ','Your preferred area is ') + data.rentzone + '.',[
           concern[data.concern],
-          owner ? 'Compara rentas y cuotas de mantenimiento por separado para definir un precio.' : 'Presupuesta el depósito, la primera renta, la póliza si aplica y la mudanza.',
-          'Documenta muebles y desperfectos en el inventario de entrega. Guarda una copia firmada por ambas partes.'
-        ],owner ? 'poner-en-renta' : 'guia-renta-segura', owner ? 'Preparar mi propiedad' : 'Consultar guía de renta');
+          owner ? say('Compara rentas y cuotas de mantenimiento por separado para definir un precio.','Compare rents and maintenance fees separately to set your price.') : say('Presupuesta el depósito, la primera renta, la póliza si aplica y la mudanza.','Budget for the deposit, first month’s rent, any legal protection policy and moving costs.'),
+          say('Documenta muebles y desperfectos en el inventario de entrega. Guarda una copia firmada por ambas partes.','List furniture and existing damage in the handover inventory. Keep a copy signed by both parties.')
+        ],owner ? 'poner-en-renta' : 'guia-renta-segura', owner ? say('Preparar mi propiedad','Prepare my property') : say('Consultar guía de renta','Read the rental guide'));
       }
     });
     render(false);

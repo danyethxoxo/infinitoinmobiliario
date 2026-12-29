@@ -6,6 +6,8 @@
 [data-flow]:before {display:block;margin:16px 0;font-weight:600}
 [data-flow="0"]:before {content:"Compra"}
 [data-flow="1"]:before {content:"Venta"}
+:lang(en)[data-flow="0"]:before {content:"Buying"}
+:lang(en)[data-flow="1"]:before {content:"Selling"}
 [data-faq-panel] details:first-of-type {border-top:0}
 .home .top:not(.solid,.open) {background:#161617;color:white}
 @media(max-width:960px) {

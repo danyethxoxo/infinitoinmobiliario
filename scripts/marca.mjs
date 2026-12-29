@@ -34,11 +34,14 @@ export function whatsapp(label='WhatsApp',topic='',style=''){
 }
 export const logo=`<a class="brand" href="/" aria-label="Infinito Inmobiliario, inicio">${mark}<span>Infinito <small>Inmobiliario</small></span></a>`;
 export const nav=[['conoceme','Conóceme'],['propiedades','Propiedades'],['necesitas','Servicios'],['herramientas','Herramientas'],['blog','Blog']];
+export function languageSwitch(en,destination){
+ return `<a class="language-switch" href="${destination}" hreflang="${en?'es-MX':'en'}" aria-label="ES / EN · ${en?'Switch to Spanish':'Cambiar a inglés'}"><span class="${en?'':'current'}">ES</span> <span aria-hidden="true">/</span> <span class="${en?'current':''}">EN</span></a>`;
+}
 export function header(slug,section){
  return `<a href="#contenido" class="skip">Saltar al contenido</a>
  <header class="top"><div class="shell bar">${logo}<div class="print-id">Almendra Nuñez · ${printedPhone}<br>infinitoinmobiliario.com</div>
  <nav id="site-nav" aria-label="Navegación principal">${nav.map(([id,label])=>`<a href="/${id}"${slug===id?' aria-current="page"':section===id?' aria-current="true"':''}>${label}</a>`).join('')}</nav>
- ${whatsapp('WhatsApp','','nav-cta')}<button type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Abrir menú" class="menu-button">${icon('menu')}${icon('close')}</button></div></header>`;
+ <div class="nav-actions"><!--idioma-->${whatsapp('<span>WhatsApp</span>','','nav-cta')}</div><button type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Abrir menú" class="menu-button">${icon('menu')}${icon('close')}</button></div></header>`;
 }
 export function footer(){
  return `<footer class="end"><div class="shell">

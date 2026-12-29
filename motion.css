@@ -43,7 +43,7 @@
 @media print {
   @page {margin:17mm}
   :root {--pad:24px;--gutter:0px;--bar:0px}
-  #site-nav,.menu-button,.nav-cta,.end,.skip,.outro,.calc-actions,.more-tools,.mobile-result,.tool-head :is(.crumb,.lead),
+  #site-nav,.menu-button,.nav-actions,.end,.skip,.outro,.calc-actions,.more-tools,.mobile-result,.tool-head :is(.crumb,.lead),
   .reset,.term-picks,input[type=range],[data-print],.workspace~*,body:has(.checklist) main>:not(.checklist),
   .calculation :is(.input-wrap,.switch,.note),.saving-bar>div {display:none!important}
   .top,.home .top:not(.solid,.open) {color:#111;position:static;box-shadow:none;background:white;backdrop-filter:none}

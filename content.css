@@ -143,7 +143,14 @@ button:disabled {opacity:.46;cursor:default}
 #question legend {font-size:clamp(22px,1.8vw,26px);font-weight:580;line-height:1.23;letter-spacing:-.035em;margin-bottom:6px}
 #question label:not(:has(input[type=radio])) {display:block;margin-top:17px;cursor:auto}
 #question label:has(input[type=radio]) {display:flex;align-items:center;gap:12px;margin-top:10px;padding:15px 16px;font-weight:480;font-size:16px;border:1px solid var(--line);border-radius:13px}
-#question label:has(:checked) {border-color:var(--red);background:#fff7f7}
+#question .plan-amount {display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:12px}
+#question .plan-amount select {font-weight:560;font-size:16px}
+@media(max-width:410px) {
+  #question .plan-amount {grid-template-columns:minmax(0,1fr) 82px;gap:8px}
+  #question .plan-amount :is(select,.input-wrap) {padding-inline:9px;gap:4px}
+  #question .plan-amount input {font-size:17px}
+}
+#question label:has(input[type=radio]:checked) {border-color:var(--red);background:#fff7f7}
 #question input[type=radio] {width:19px;height:19px;flex:none;margin:0}
 .step-actions {margin-top:auto}
 .step-actions .text-link {color:var(--muted)}
