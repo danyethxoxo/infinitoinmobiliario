@@ -135,32 +135,6 @@
     if (e.target.matches('input[data-pesos]') && !e.isComposing) formatField(e.target);
   }, true);
 
-  const finder = one('#finder');
-  if (finder) {
-    const {zone, low, high, op} = finder.elements;
-    const valueOf = field => /^\d[\d,]*(\.\d{0,2})?$/.test(field.value)
-      ? Number(field.value.replaceAll(',', '')) : NaN;
-    function validate() {
-      const a = low.value ? valueOf(low) : 0;
-      const b = valueOf(high);
-      zone.setCustomValidity(zone.value.trim() ? '' : 'Escribe una alcaldía, municipio o colonia.');
-      low.setCustomValidity(a >= 0 ? '' : 'Usa un precio mínimo en pesos.');
-      high.setCustomValidity(!(b > 0) ? 'Indica el presupuesto máximo en pesos.' :
-        a > b ? 'El máximo debe ser igual o mayor al mínimo.' : '');
-    }
-    finder.addEventListener('input', validate);
-    finder.addEventListener('submit', e => {
-      e.preventDefault();
-      validate();
-      if (!finder.reportValidity()) return;
-      const budget = valueOf(low) > 0 ? 'de $' + low.value + ' a $' : 'hasta $';
-      const message = 'Hola, Almendra. ¿Puedes enviarme opciones de ' + op.value.toLowerCase() +
-        ' en ' + zone.value.trim() + ', ' + budget + high.value + ' MXN' + (op.value === 'Renta' ? ' al mes' : '') + '?';
-      const target = new URL(finder.action);
-      target.searchParams.set('text', message);
-      window.open(target.href, '_blank', 'noopener,noreferrer');
-    });
-  }
   const brief = one('#brief');
   if (brief) {
     const {tema, zona, mensaje} = brief.elements;

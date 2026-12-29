@@ -8,7 +8,6 @@
 .tool-icon {width:54px;height:54px;border-radius:17px;background:var(--soft);color:var(--red)}
 .tool-icon .ico {width:28px;height:28px;stroke-width:1.6}
 .library .tool-icon {background:white}
-.tool-card .circle {align-self:flex-end;background:var(--ink);color:#fff;margin-top:auto;width:36px;height:36px}
 .tools-grid:has(>:nth-child(5)) {grid-template-columns:repeat(6,minmax(0,1fr))}
 .tools-grid:has(>:nth-child(5)) .tool-card {grid-column:span 2}
 .tools-grid:has(>:nth-child(5)) .tool-card:nth-child(-n+2) {grid-column:span 3}
@@ -117,7 +116,6 @@ button:disabled {opacity:.46;cursor:default}
 .resource-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,4vw,60px)}
 .resource-row a {display:flex;align-items:center;gap:16px;min-height:75px;font-size:clamp(18px,1.6vw,22px);font-weight:560;letter-spacing:-.04em;border-block-end:1px solid var(--line)}
 .resource-row a>.ico:first-child {color:var(--red)}
-.resource-row a>.ico:last-child {margin-left:auto;width:20px;height:20px}
 
 /* Diagnósticos y contacto */
 .assessment .summary {justify-content:center;gap:28px}
@@ -211,13 +209,11 @@ button:disabled {opacity:.46;cursor:default}
 }
 @media(max-width:740px) {
   .tools-grid,.tools-grid:has(>:nth-child(5)) {grid-template-columns:minmax(0,1fr);gap:12px}
-  .tools-grid .tool-card,.tools-grid:has(>:nth-child(5)) .tool-card:nth-child(n) {grid-column:auto;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:15px;padding:23px 18px}
+  .tools-grid .tool-card,.tools-grid:has(>:nth-child(5)) .tool-card:nth-child(n) {grid-column:auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:12px 15px;padding:23px 18px}
   .tool-icon {width:44px;height:44px;border-radius:14px}
   .tool-icon .ico {width:23px;height:23px}
   .tool-card h3 {font-size:20px}
   .tool-card p {margin-top:5px}
-  .tool-card .circle {width:29px;height:29px;align-self:center;margin:0}
-  .tool-card .circle .ico {width:17px}
   .tool-head .crumb,.crumb {margin-bottom:12px}
   .tool-head h1 {font-size:clamp(37px,9.7vw,54px)}
   .workspace {padding-top:24px}
@@ -249,7 +245,6 @@ button:disabled {opacity:.46;cursor:default}
   .workspace .shell {width:calc(100% - 28px)}
   .tool-head,.calc-actions {padding-inline:6px}
   .tools-grid .tool-card,.tools-grid:has(>:nth-child(5)) .tool-card:nth-child(n) {gap:11px;padding-inline:16px}
-  .tool-card .circle {width:23px;height:23px}
   .tool-card h3 {font-size:18px}
   .tool-card p {font-size:14px}
   .panel,.summary {--inset:20px}

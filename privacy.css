@@ -1,0 +1,70 @@
+/* Pie y textos informativos */
+.fine nav,.legal-more {display:flex;align-items:center;gap:6px clamp(16px,1.8vw,28px);flex-wrap:wrap}
+.fine {flex-wrap:wrap;gap:12px 20px}
+.fine nav button {line-height:1.5;min-height:34px;text-align:left}
+.fine button:hover {color:#fff}
+.legal {max-width:1100px;padding-block:clamp(44px,6.5vw,96px) 48px}
+.legal header {padding-bottom:clamp(32px,4.1vw,61px);border-bottom:1px solid var(--line)}
+.legal h1 {font-size:clamp(41px,5.2vw,76px)}
+.legal-date {margin-top:19px;font-size:16px;color:var(--muted)}
+.legal-body {display:grid;grid-template-columns:minmax(180px,.41fr) minmax(0,1fr);align-items:start;gap:clamp(35px,6vw,93px);margin-block:clamp(30px,5vw,68px)}
+.legal-body nav {position:sticky;top:calc(var(--bar) + 36px);font-size:15px}
+.legal-body nav strong {font-weight:640;display:block;margin-bottom:14px}
+.legal-body nav a {display:block;padding-block:8px;color:var(--muted);line-height:1.4}
+.legal-body h2 {font-size:clamp(25px,2.6vw,35px);line-height:1.15;letter-spacing:-.043em}
+.legal-body section+section {margin-top:clamp(34px,4.7vw,72px)}
+.legal-body section {overflow-wrap:anywhere}
+.legal-body p,.legal-body ul,.legal-body ol {margin-top:16px;color:#3c3c42;line-height:1.67;letter-spacing:-.01em}
+.legal-body :is(ul,ol) {padding-left:1.25em}
+.legal-body li::marker {color:var(--red);font-weight:570}
+.legal-body li+li {margin-top:11px}
+.legal-body section a,.privacy-bar a,#privacy-panel a {color:var(--red);text-decoration:underline;text-underline-offset:3px;font-weight:550}
+.legal-body a:hover,.privacy-bar a:hover,#privacy-panel a:hover {color:var(--hover)}
+.legal-body .pill {margin-top:22px}
+.legal-body code {font-size:.91em}
+.legal-status {border-left:2px solid var(--red);padding-inline:18px}
+.legal-more {justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
+@media(max-width:1090px) {
+  .fine nav {order:3;width:100%}
+}
+@media(max-width:760px) {
+  .fine nav {display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13px}
+  .fine nav>a,.fine nav button {min-height:38px}
+  .legal-body {display:block}
+  .legal-body nav {position:static;margin-bottom:40px;background:var(--soft);padding:22px;border-radius:var(--round)}
+  .legal-body nav strong {margin-bottom:8px}
+  .legal-body nav a {padding-block:9px}
+  .legal-body p,.legal-body :is(ul,ol) {font-size:16px}
+  .legal-body .pill {font-size:15px;padding-inline:18px}
+}
+@media(max-height:620px) { .legal-body nav {position:static} }
+@media(max-width:360px) {
+  .fine nav {grid-template-columns:minmax(0,1fr)}
+}
+
+/* Selección opcional, sin bloquear el contenido */
+.privacy-bar {position:fixed;z-index:98;inset:auto auto max(18px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);width:min(910px,100% - 32px);display:flex;align-items:center;gap:18px 30px;justify-content:space-between;padding:20px 25px}
+.privacy-bar,#privacy-panel {background:white;border-radius:23px;border:1px solid #15151a18;box-shadow:0 4px 12px #1111,0 18px 60px #1113;color:var(--ink);font-size:15px;line-height:1.5}
+.privacy-bar p,.analytics-setting p {margin-top:4px}
+.privacy-bar p,#privacy-panel p {color:#49494e}
+.choices {display:flex;gap:10px}
+.choices .pill {background:var(--ink);color:#fff;min-height:45px;flex:1;font-size:15px}
+.choices .pill:hover {background:var(--hover)}
+body:has(#privacy-panel[open]) {overflow:hidden}
+#privacy-panel {padding:0;max-height:calc(100dvh - 36px);width:min(520px,100% - 28px)}
+#privacy-panel .panel {padding:clamp(21px,4vw,34px);box-shadow:none;gap:18px}
+#privacy-panel::backdrop {background:#08080b77;backdrop-filter:blur(8px)}
+#privacy-panel .panel-top {align-items:flex-start;flex-wrap:nowrap}
+#privacy-panel h2 {font-size:clamp(23px,3vw,30px);outline:none}
+#privacy-panel button[aria-label] {background:var(--soft);display:grid;place-items:center;border-radius:50%;width:38px;height:38px;flex:none}
+#privacy-panel button[aria-label]:hover {background:var(--line)}
+.analytics-setting {padding:17px 20px;border-radius:15px;background:var(--soft)}
+@media(max-width:740px) {
+  .privacy-bar {padding:18px;display:block;max-height:calc(100dvh - var(--bar) - 40px);overflow-y:auto;font-size:14px}
+  .privacy-bar .choices {margin-top:14px}
+  .choices .pill {padding-inline:13px;font-size:14px}
+}
+@media print {
+  .legal-body {display:block}
+  .privacy-bar,#privacy-panel,.legal nav,[data-consent-settings] {display:none!important}
+}

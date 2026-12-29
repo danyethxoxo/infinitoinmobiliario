@@ -1,5 +1,5 @@
 /* Accesos y contenido si el visitante desactiva JavaScript. */
-.menu-button,#finder,#brief,.chips,.spotlight,.filter-select,.workbench,.calc-actions,[data-print],.check-box output {display:none!important}
+.menu-button,.inquiry,[data-consent-settings],#brief,.chips,.spotlight,.filter-select,.workbench,.calc-actions,[data-print],.check-box output {display:none!important}
 .fallback {padding:24px 0;font-weight:540}
 .contact {grid-template-columns:1fr}
 [data-faq-panel][hidden],[data-flow][hidden] {display:block!important}

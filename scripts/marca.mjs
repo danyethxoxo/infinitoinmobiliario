@@ -7,7 +7,9 @@ export const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').rep
 export const mark=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 46" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.7" aria-hidden="true"><path d="M41 23C30 9 25 5 18 6C-2 8 0 40 19 40C35 40 47 6 63 6C83 6 83 40 63 40C55 40 49 33 41 23Z"/><path stroke-width="2.8" d="M11 29V20L19 14L27 20V26"/></svg>`;
 const paths={
  wa:'M20.8 11.7a8.9 8.9 0 0 1-13.2 7.9L3 21l1.3-4.6a8.9 8.9 0 1 1 16.5-4.7Z',
- arrow:'M4 12h16m-7-7 7 7-7 7',up:'M6 18 18 6M6 6h12v12',back:'M20 12H4m7-7-7 7 7 7',
+ qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM6.5 6.5h.01M17.5 6.5h.01M6.5 17.5h.01M14 14h3v3h-3v4m7-7v3m-4 4h4',
+ copy:'M9 9h11v12H9zM15 6V3H4v12h2',
+ arrow:'m9 5 7 7-7 7',up:'M6 18 18 6M6 6h12v12',back:'M20 12H4m7-7-7 7 7 7',
  down:'m6 9 6 6 6-6',more:'M5 12h14M12 5v14',menu:'M3 8h18M3 16h18',close:'m5 5 14 14M5 19 19 5',
  pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
  home:'m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9',key:'M14 14a6 6 0 1 0-4-4l-8 8v4h4v-3h3v-2h2l3-3ZM17 7h.1',
@@ -34,18 +36,18 @@ export const logo=`<a class="brand" href="/" aria-label="Infinito Inmobiliario, 
 export const nav=[['conoceme','Conóceme'],['propiedades','Propiedades'],['necesitas','Servicios'],['herramientas','Herramientas'],['blog','Blog']];
 export function header(slug,section){
  return `<a href="#contenido" class="skip">Saltar al contenido</a>
- <header class="top"><div class="shell bar">${logo}<div class="print-id">Almendra Núñez · ${printedPhone}<br>infinitoinmobiliario.com</div>
+ <header class="top"><div class="shell bar">${logo}<div class="print-id">Almendra Nuñez · ${printedPhone}<br>infinitoinmobiliario.com</div>
  <nav id="site-nav" aria-label="Navegación principal">${nav.map(([id,label])=>`<a href="/${id}"${slug===id?' aria-current="page"':section===id?' aria-current="true"':''}>${label}</a>`).join('')}</nav>
  ${whatsapp('WhatsApp','','nav-cta')}<button type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Abrir menú" class="menu-button">${icon('menu')}${icon('close')}</button></div></header>`;
 }
 export function footer(){
  return `<footer class="end"><div class="shell">
- <div class="footer-grid"><div>${logo}<p>Almendra Núñez<br>CDMX y Estado de México</p><img src="/assets/kw-premier-white.png" alt="Asociada a KW Premier" loading="lazy" width="118"></div>
+ <div class="footer-grid"><div>${logo}<p>Almendra Nuñez<br>CDMX y Estado de México</p><img src="/assets/kw-premier-white.png" alt="Asociada a KW Premier" loading="lazy" width="118"></div>
  <div><strong>Servicios</strong><a href="/comprar">Comprar</a><a href="/vender">Vender</a><a href="/rentar">Rentar vivienda</a><a href="/poner-en-renta">Poner en renta</a><a href="/locales-comerciales-cdmx">Locales comerciales</a></div>
  <div><strong>Explora</strong><a href="/zonas">Zonas</a><a href="/herramientas">Herramientas</a><a href="/guias">Guías</a><a href="/blog">Blog</a><a href="/preguntas-frecuentes">Preguntas frecuentes</a></div>
- <div><strong>Habla con Almendra</strong><a href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">${icon('wa')} ${printedPhone}</a><a href="mailto:${email}">${email}</a><a href="/contacto">Escribir por correo ${icon('up')}</a></div></div>
+ <div><strong>Habla con Almendra</strong><a href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">${icon('wa')} ${printedPhone}</a><a href="mailto:${email}">${email}</a><a href="/contacto">${icon('mail')} Escribir por correo</a><a href="/formulario">Formulario de asesoría</a></div></div>
  <a class="signature" href="/">Infinito Inmobiliario</a>
- <div class="fine"><span>© Infinito Inmobiliario</span><a href="#contenido">Volver arriba ${icon('arrow')}</a></div></div></footer>`;
+ <div class="fine"><span>© Infinito Inmobiliario</span><nav aria-label="Información legal"><a href="/aviso-de-privacidad">Aviso de privacidad</a><a href="/terminos">Términos y derechos</a><a href="/cookies">Cookies</a><button type="button" data-consent-settings>Preferencias de privacidad</button></nav><a href="#contenido">Volver arriba ${icon('arrow')}</a></div></div></footer>`;
 }
 export const photo=(name,cls='',priority=false)=>`<img class="${cls}" alt="" ${priority?'fetchpriority="high"':'loading="lazy"'} decoding="async" src="/assets/editorial-${name}.webp" srcset="/assets/thumb-${name}.webp 720w, /assets/editorial-${name}.webp 1440w" sizes="${cls==='wide'?'(max-width: 960px) 94vw, 920px':priority?'(max-width: 740px) 92vw, 50vw':'(max-width: 740px) 85vw, 420px'}">`;
 export const intro=(kicker,title,sub,photoName,cta='')=>`<section class="page-hero shell"><div><p class="eyebrow">${kicker}</p><h1>${title}</h1><p class="lead">${sub}</p>${cta}</div>${photo(photoName,'cover',true)}</section>`;

@@ -1,25 +1,48 @@
 import fs from 'node:fs';
+import {leadPage} from './consultas.mjs';
+import {google,owner,office} from './config.mjs';
+import {legalPages,consentUI} from './legal.mjs';
 import {root,mark,header,footer,email,phone,esc} from './marca.mjs';
 import {home,properties,about,locations,questions,services,service,serviceIndex,contact} from './asesoria.mjs';
 import {tools,hub,calculator,orientation} from './secciones.mjs';
 import {homeFAQ,faq} from './contenido.mjs';
 import {stories,readingList,blog,reading,published} from './portal.mjs';
 
-const agent={'@type':'RealEstateAgent','@id':root+'/#infinito',name:'Infinito Inmobiliario',url:root+'/',telephone:'+'+phone,email,areaServed:['Ciudad de México','Estado de México']};
+if(google.measurementId&&!/^G-[A-Z0-9]{6,20}$/.test(google.measurementId))throw Error('Usa un ID público de flujo web GA4.');
+if(google.siteVerification&&!/^[A-Za-z0-9_-]{10,200}$/.test(google.siteVerification))throw Error('Revisa el token de Search Console.');
+const portraitURL=root+'/assets/almendra-nunez-1440.webp';
+const advisor={'@type':'Person','@id':root+'/conoceme#almendra',name:'Almendra Nuñez',alternateName:owner,
+  jobTitle:'Asesora inmobiliaria',url:root+'/conoceme',image:portraitURL,telephone:'+'+phone,email,
+  affiliation:{'@type':'Organization',name:'KW Premier',url:'https://kwpremiermx.kw.com/es-419/'}};
+const agent={'@type':'RealEstateAgent','@id':root+'/#infinito',name:'Infinito Inmobiliario',url:root+'/',telephone:'+'+phone,email,
+  areaServed:['Ciudad de México','Estado de México'],address:{'@type':'PostalAddress',...office},
+  image:root+'/assets/home-infinito.webp',logo:root+'/icon.svg',contactPoint:{'@type':'ContactPoint',name:advisor.name,contactType:'Asesoría inmobiliaria',telephone:'+'+phone,email,availableLanguage:'es'}};
+const serviceRoutes=new Set(services.map(([id])=>id));
 const pages=new Map();
-const version='20261229b';
+const version='20261229c';
 const site={'@type':'WebSite','@id':root+'/#sitio',url:root+'/',name:agent.name,inLanguage:'es-MX'};
 const titles={
+ index:'Bienes raíces en CDMX y Edomex',
+ conoceme:'Almendra Nuñez, asesora en CDMX',
+ propiedades:'Casas, departamentos y locales en CDMX',
+ necesitas:'Compra, venta y renta en CDMX',
+ formulario:'Solicita asesoría inmobiliaria',
+ 'preguntas-frecuentes':'Preguntas sobre bienes raíces en CDMX',
+ herramientas:'Calculadoras inmobiliarias',
+ blog:'Blog inmobiliario de CDMX y Edomex',
+ 'guia-fraudes-inmobiliarios':'Cómo prevenir fraudes inmobiliarios',
+ 'guia-credito-hipotecario':'Guía de crédito hipotecario en México',
+ 'guia-plusvalia-colonias-cdmx':'Plusvalía de las colonias en CDMX',
  'colonias-invertir-cdmx-2026':'5 colonias para invertir en CDMX en 2026',
  'escriturar-casa-cdmx':'Cómo escriturar una casa en CDMX',
  'jornada-notarial-cdmx':'Jornada Notarial en CDMX y requisitos',
  'exencion-isr-venta-casa':'Exención de ISR al vender tu casa',
  'cdmx-o-estado-de-mexico':'Comprar casa en CDMX o Estado de México',
- 'checklist-departamento-usado':'7 revisiones para comprar un departamento usado',
+ 'checklist-departamento-usado':'Qué revisar en un departamento usado',
  'costo-real-renta-cdmx':'Cuánto cuesta rentar en CDMX',
  'errores-al-vender':'5 errores que frenan la venta de tu casa',
  'credito-bancario-infonavit-cofinavit':'Hipoteca bancaria, Infonavit o Cofinavit',
- 'asesor-inmobiliario-certificado':'Qué hace un asesor inmobiliario certificado'
+ 'asesor-inmobiliario-certificado':'Qué hace un asesor inmobiliario'
 };
 const descriptions={
  hipoteca:'Calcula tu mensualidad hipotecaria en pesos, ajusta el enganche, el plazo y la tasa fija y consulta el saldo pendiente al final de cada año.',
@@ -47,12 +70,20 @@ function breadcrumb(id,title,section){
 }
 function page(id,title,description,body,{section=id,image,article=false,questions=[],theme=''}={}){
  if(pages.has(id))throw Error('Ruta duplicada '+id);
- const url=root+'/'+(id==='index'?'':id),cover=root+(image?'/assets/editorial-'+image+'.webp':'/assets/home-infinito.webp');
+ const url=root+'/'+(id==='index'?'':id),cover=id==='conoceme'?portraitURL:root+(image?'/assets/editorial-'+image+'.webp':'/assets/home-infinito.webp');
  description=descriptions[id] || description;
- const kind={contacto:'ContactPage',conoceme:'AboutPage',blog:'CollectionPage',guias:'CollectionPage'};
+ const kind={formulario:'ContactPage',contacto:'ContactPage',conoceme:'AboutPage',blog:'CollectionPage',guias:'CollectionPage'};
  const schema={'@context':'https://schema.org','@type':article?'BlogPosting':kind[id]||'WebPage',isPartOf:site,
   name:title,description,url,inLanguage:'es-MX',image:cover,publisher:agent,
-  ...(article?{headline:title,author:{'@type':'Organization',name:agent.name},...(article==='post'?{datePublished:published}:{})}:{})};
+  ...(article?{headline:title,mainEntityOfPage:url,author:{'@type':'Organization',name:agent.name,url:root+'/'},...(article==='post'?{datePublished:published}:{})}:{})};
+ if(id==='conoceme')schema.mainEntity=advisor;
+ if(id==='blog'||id==='guias')schema.mainEntity={'@type':'ItemList',
+   itemListElement:(id==='blog'?stories:readingList).map(({slug,title},i)=>({
+     '@type':'ListItem',position:i+1,name:title,url:root+'/'+slug
+   }))};
+ if(id==='index')schema.about=advisor;
+ if(serviceRoutes.has(id))schema.mainEntity={'@type':'Service','@id':url+'#servicio',name:title,description,url,
+   provider:{'@id':agent['@id']},areaServed:agent.areaServed,serviceType:title};
  const structured=[schema];
  if(id!=='index')structured.push(breadcrumb(id,title,section));
  if(questions.length)structured.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))});
@@ -60,33 +91,42 @@ function page(id,title,description,body,{section=id,image,article=false,question
 <html lang="es-MX"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(titles[id] || title)} | Infinito Inmobiliario</title>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="max-image-preview:large">
+${id==='index'&&google.siteVerification?`<meta name="google-site-verification" content="${google.siteVerification}">`:''}
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}"><link rel="icon" href="/icon.svg">
 <meta property="og:locale" content="es_MX"><meta property="og:site_name" content="Infinito Inmobiliario">
 <meta property="og:url" content="${url}"><meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${cover}">
+<meta property="og:image:alt" content="${esc(id==='conoceme'?'Almendra Nuñez, asesora de Infinito Inmobiliario':title)}">
 <meta property="og:type" content="${article?'article':'website'}"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" href="/assets/dm-sans.woff2" type="font/woff2" crossorigin>
-${['styles','content','portal','motion'].map(f=>`<link rel="stylesheet" href="/${f}.css?v=${version}">`).join('\n')}
+${['styles','content','portal','consultas','privacy','motion'].map(f=>`<link rel="stylesheet" href="/${f}.css?v=${version}">`).join('\n')}
 ${structured.map(s=>`<script type="application/ld+json">${JSON.stringify(s).replaceAll('<','\\u003c')}</script>`).join('\n')}
 ${id==='index'?'<script>if(/^[/]index[.]html$/i.test(location.pathname))location.replace("/"+location.search+location.hash)</script>':''}
 <noscript><link rel="stylesheet" href="/fallback.css?v=${version}"></noscript>
 <script defer src="/site.js?v=${version}"></script>
+<script defer src="/privacy.js?v=${version}" data-ga="${google.measurementId}"></script>
+${['index','propiedades','formulario'].includes(id)?`<script defer src="/consultas.js?v=${version}"></script>`:''}
 ${['hipoteca','escrituracion','isr','diagnostico','herramientas'].includes(id)?`<script defer src="/tools.js?v=${version}"></script>`:''}
 </head><body class="${theme||'interior'}" data-page="${id}">
 ${header(id,section)}
 <main id="contenido">${['hipoteca','escrituracion','isr','diagnostico'].includes(id)?'<noscript><p class="shell fallback">Activa JavaScript para usar la herramienta o consulta a Almendra por WhatsApp.</p></noscript>':''}${body}</main>
 ${footer()}
+${consentUI()}
 </body></html>`;
  pages.set(id,{document:document.replace(/[ \t]+$/gm,''),url});
 }
-page('index','Bienes raíces en CDMX y Edomex','Almendra Núñez te acompaña a comprar, vender o rentar casas, departamentos y locales comerciales en Ciudad de México y Estado de México.',home(),{theme:'home',questions:homeFAQ});
-page('conoceme','Almendra Núñez, asesora inmobiliaria en CDMX','Conoce cómo trabaja Almendra Núñez con el respaldo de KW Premier en la compra, venta y renta de inmuebles.',about(),{image:'living'});
-page('propiedades','Casas, departamentos y locales en CDMX y Edomex','Solicita opciones de compra o renta por zona y presupuesto directamente a Almendra Núñez.',properties(),{theme:'home',image:'budget'});
+page('index','Bienes raíces en CDMX y Estado de México','Almendra Nuñez te acompaña a comprar, vender o rentar casas, departamentos y locales comerciales en Ciudad de México y Estado de México.',home(),{theme:'home',questions:homeFAQ});
+page('conoceme','Almendra Nuñez, asesora inmobiliaria en CDMX','Conoce cómo trabaja Almendra Nuñez con el respaldo de KW Premier en la compra, venta y renta de inmuebles.',about());
+page('propiedades','Casas, departamentos y locales en CDMX y Edomex','Pide a Almendra Nuñez opciones de compra o renta por alcaldía y presupuesto, o consulta el precio de venta de tu casa, departamento o local.',properties(),{theme:'home',image:'budget'});
 page('necesitas','Asesoría para comprar, vender y rentar en CDMX','Prepara una venta, elige vivienda o encuentra un local con asesoría para cada etapa.',serviceIndex(),{image:'rental'});
 services.forEach((row,i)=>page(row[0],row[2],row[3],service(row,i),{image:['visit','rental','agreement','shop','kitchen'][i],section:'necesitas'}));
 page('zonas','Colonias de CDMX y municipios del Edomex','Compara tiempos de traslado, servicios y ubicación de colonias y municipios metropolitanos.',locations(),{section:'propiedades',image:'city'});
-page('contacto','Contacto con Almendra Núñez','Escribe a Almendra Núñez por WhatsApp o correo para recibir asesoría inmobiliaria en CDMX y Estado de México.',contact());
+page('formulario','Solicita asesoría inmobiliaria en CDMX y Edomex','Comparte tu zona, tipo de propiedad y presupuesto con Almendra Nuñez para comprar, vender o rentar por WhatsApp o correo.',leadPage(),{image:'living'});
+for(const args of legalPages)page(...args);
+page('contacto','Contacto con Almendra Nuñez','Escribe a Almendra Nuñez por WhatsApp o correo para recibir asesoría inmobiliaria en CDMX y Estado de México.',contact());
 page('preguntas-frecuentes','Preguntas frecuentes sobre bienes raíces en CDMX','Resuelve dudas sobre comisiones, trámites, ventas con hipoteca y asesoría inmobiliaria.',questions(),{questions:faq.map(row=>row.slice(1))});
 page('herramientas','Calculadoras y herramientas inmobiliarias','Simula tu crédito, estima gastos de escrituración en CDMX y consulta guías para comprar o vender.',hub(),{image:'budget'});
 tools.slice(0,4).forEach(([id,name,desc],i)=>page(id,[name,'Gastos de escrituración en CDMX','ISR al vender tu vivienda',name][i],desc,i<2?calculator(i===0):orientation(i===2),{section:'herramientas'}));
@@ -100,7 +140,7 @@ for(const [id,{document}] of pages){
  if(document.match(/<h1\b/g)?.length!==1||document.includes('>undefined<'))throw Error('Contenido incompleto en '+id);
  fs.writeFileSync(id+'.html',document);
 }
-fs.writeFileSync('asesora.html','<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/conoceme"><meta name="robots" content="noindex"><link rel="canonical" href="'+root+'/conoceme"><title>Almendra Núñez</title></head><body><a href="/conoceme">Conoce a Almendra</a></body></html>');
+fs.writeFileSync('asesora.html','<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/conoceme"><meta name="robots" content="noindex"><link rel="canonical" href="'+root+'/conoceme"><title>Almendra Nuñez</title></head><body><a href="/conoceme">Conoce a Almendra</a></body></html>');
 fs.writeFileSync('icon.svg',mark.replaceAll('currentColor','#b40101'));
 fs.writeFileSync('robots.txt','User-agent: *\nAllow: /\nSitemap: '+root+'/sitemap.xml\n');
 fs.writeFileSync('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...pages.values()].map(({url})=>'<url><loc>'+url+'</loc></url>').join('\n')+'\n</urlset>');

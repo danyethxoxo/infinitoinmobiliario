@@ -1,22 +1,37 @@
 # Infinito Inmobiliario
 
-Sitio web de Almendra Núñez para asesoría inmobiliaria en Ciudad de México y Estado de México. GitHub Pages publica la raíz de `main` en [infinitoinmobiliario.com](https://infinitoinmobiliario.com/) con HTTPS obligatorio.
+Sitio web de Almendra Nuñez para asesoría inmobiliaria en Ciudad de México y Estado de México. GitHub Pages publica la raíz de `main` en [infinitoinmobiliario.com](https://infinitoinmobiliario.com/) con HTTPS obligatorio.
 
 ## Mantenimiento
 
-El sitio se genera con Node.js, sin instalar dependencias. `node scripts/build.mjs` escribe las 35 páginas públicas, la redirección de `/asesora`, el icono, robots.txt y sitemap.xml. Modifica los generadores, no los HTML generados. El mapa de fuentes está en [AGENTS.md](AGENTS.md).
+El sitio se genera con Node.js, sin instalar dependencias. `node scripts/build.mjs` escribe las 39 páginas públicas, la redirección de `/asesora`, el icono, robots.txt y sitemap.xml. Modifica los generadores, no los HTML generados. El mapa de fuentes está en [AGENTS.md](AGENTS.md).
 
 Las páginas de servicio, las diez entradas del blog y las seis guías tienen rutas propias, metadatos, imágenes y enlaces internos. El encabezado y el pie se generan en `scripts/marca.mjs`. Las hojas de estilo comparten variables de tipografía, color, ancho y espaciado. `motion.css` incluye impresión y las preferencias de movimiento reducido.
 
-Antes de publicar, ejecuta `node --check site.js`, `node --check tools.js`, `node scripts/build.mjs` y `git diff --check`. Prueba el sitio con un servidor que resuelva `/ruta` como `/ruta.html`. Verifica el ancho móvil, el teclado, los filtros, WhatsApp y los casos válidos e inválidos de las calculadoras. Al publicar, comprueba el estado del despliegue en GitHub Pages y las rutas HTTPS.
+Antes de publicar, ejecuta `node --check` para los scripts modificados, `node scripts/build.mjs`, `node scripts/verificar.mjs` y `git diff --check`. Prueba el sitio con un servidor que resuelva `/ruta` como `/ruta.html`. Verifica el ancho móvil, el teclado, los filtros, WhatsApp y los casos válidos e inválidos de las calculadoras. Al publicar, comprueba el estado del despliegue en GitHub Pages y las rutas HTTPS.
 
 ## Contacto y datos
 
-El botón de WhatsApp apunta al **+52 56 3072 0715**. El buscador prepara una consulta por operación, zona y presupuesto. Las calculadoras permiten revisar un resumen editable antes de abrir WhatsApp. La página de contacto ofrece también un borrador por correo.
+El botón de WhatsApp apunta al **+52 56 3072 0715**. En la portada y en `/propiedades`, el buscador prepara una consulta por operación, zona e importe. El presupuesto es mensual para renta y el precio de salida es opcional para venta. Las calculadoras permiten revisar un resumen editable antes de abrir WhatsApp. La página de contacto ofrece también un borrador por correo.
 
 El sitio no recibe solicitudes en un servidor propio. Las simulaciones se hacen en el navegador. Al elegir el enlace para continuar con otra herramienta, el precio pasa por `sessionStorage` en la misma pestaña. Solo se utiliza una vez y caduca para la lectura a los dos minutos. Los formularios no envían mensajes automáticamente.
 
 No hay inventario ni testimonios publicados. Las fotografías son ilustrativas. Para habilitar fichas reales hace falta la fuente autorizada de inmuebles y los permisos correspondientes.
+
+## Formulario y privacidad
+
+El enlace público para compartir es [infinitoinmobiliario.com/formulario](https://infinitoinmobiliario.com/formulario). Admite `?operacion=comprar`, `?operacion=rentar` o `?operacion=vender`. El botón de copia y el [QR en PNG](assets/formulario-qr.png) usan solo la URL canónica. Si cambia el dominio o la ruta, regenera el QR. El visitante decide si envía el mensaje desde su WhatsApp o correo. No existe una bandeja de prospectos en el sitio y no se recopilan formularios abandonados.
+
+La responsable y el domicilio se configuran en `scripts/config.mjs`. Se utilizó el despacho 201 indicado por el [aviso de KW Premier](https://kwpremiermx.kw.com/aviso-de-privacidad) para solicitudes y quejas. El contacto de la asesoría se distingue del de la oficina. Revisa con la responsable y su asesor jurídico que el tratamiento real de los mensajes, el domicilio de atención y los plazos operativos sean consistentes con el [aviso del sitio](https://infinitoinmobiliario.com/aviso-de-privacidad) y la [ley mexicana](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf). Antes de publicar ofertas o contratar servicios, valida los datos del proveedor, el modelo de contrato que corresponda, su registro ante PROFECO, precios, comisiones y obligaciones aplicables de la [NOM-247-SE-2021](https://sidof.segob.gob.mx/notas/docFuente/5646251). El sitio no adjudica un número de registro sin documentación.
+
+## Google
+
+Los dos identificadores de Google que admite `scripts/config.mjs` son públicos. No guardes credenciales ni claves privadas en el repositorio.
+
+1. En [Search Console](https://support.google.com/webmasters/answer/9008080?hl=es), utiliza la cuenta autorizada y la propiedad con prefijo `https://infinitoinmobiliario.com/`. Para verificar con etiqueta HTML copia solo el valor de `content` en `google.siteVerification`. Regenera, verifica y publica. Confirma la propiedad en Google y envía [sitemap.xml](https://infinitoinmobiliario.com/sitemap.xml). Mantén la etiqueta publicada.
+2. En una cuenta propia de Infinito crea un [flujo web de GA4](https://support.google.com/analytics/answer/14183469?hl=es) con moneda MXN y zona horaria de Ciudad de México. Desactiva la [medición mejorada](https://support.google.com/analytics/answer/9216061?hl=es), incluidas interacciones de formularios y enlaces salientes. Evita la recopilación de datos proporcionados por usuarios y las funciones publicitarias. Copia solo el identificador `G-…` en `google.measurementId`. Regenera, verifica y publica.
+3. Sin ID no se carga Google Analytics ni se pide una decisión innecesaria. Cuando esté configurado, revisa con una sesión limpia que no se solicite la etiqueta antes de aceptar, que rechazar funcione y que puedas revocar desde el pie de página. Prueba en Tiempo real los eventos `page_view` y `contact_click`. Este último indica una acción de contacto, sin confirmar la entrega de mensajes. Sus únicos atributos específicos son `method` y `contact_source`. Evita cualquier [dato personal en Analytics](https://support.google.com/analytics/answer/6366371?hl=es).
+4. La decisión se conserva 180 días en el navegador. Si cambia la finalidad del tratamiento, revisa el aviso, su fecha y la versión en `privacy.js` para volver a solicitar el permiso correspondiente. Si cambias de flujo, la decisión anterior deja de ser válida.
 
 ## Herramientas
 
@@ -28,4 +43,4 @@ No hay inventario ni testimonios publicados. Las fotografías son ilustrativas. 
 
 ## Recursos gráficos
 
-La portada utiliza la imagen original proporcionada por el cliente, con una versión adaptada para móvil. Los interiores reutilizan parte del material editorial de Confort 4 y fotografías de Unsplash de [cafetería](https://unsplash.com/photos/ZZxmc66SjfM), [avenida](https://unsplash.com/photos/DegQnHS1tk0), [edificio](https://unsplash.com/photos/HZtCiuz9QCo) y [cocina](https://unsplash.com/photos/8XoRVYP9R6Y). DM Sans se aloja en el sitio junto a su licencia.
+El retrato de Almendra se publica en WebP de 480, 840 y 1440 píxeles de ancho. La portada utiliza la imagen original proporcionada por el cliente, con una versión adaptada para móvil. Los interiores reutilizan parte del material editorial de Confort 4 y fotografías de Unsplash de [cafetería](https://unsplash.com/photos/ZZxmc66SjfM), [avenida](https://unsplash.com/photos/DegQnHS1tk0), [edificio](https://unsplash.com/photos/HZtCiuz9QCo) y [cocina](https://unsplash.com/photos/8XoRVYP9R6Y). DM Sans se aloja en el sitio junto a su licencia.

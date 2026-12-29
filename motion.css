@@ -2,7 +2,7 @@
 @media (prefers-reduced-motion:no-preference) {
   html {scroll-behavior:smooth}
   .top {transition:color .24s,box-shadow .24s,background-color .24s}
-  .pill,.tool-card,.tile span,.circle,.menu-button,.switch input,.switch input:before,.term-picks button,.chips button,.binary span,#question label {transition:transform .28s var(--ease),background-color .25s,color .25s,box-shadow .32s var(--ease),border-color .25s}
+  .pill,.tool-card,.menu-button,.switch input,.switch input:before,.term-picks button,.chips button,.binary span,#question label {transition:transform .28s var(--ease),background-color .25s,color .25s,box-shadow .32s var(--ease),border-color .25s}
   .pill .ico,.text-link .ico,.under .ico,.crumb .ico,.resource-row .ico,.reset .ico,summary .ico,.fine .ico,#site-nav a:after,.tool-icon .ico {transition:transform .35s var(--ease)}
   a,summary,.reset,.story h2,.story h3 {transition:color .24s}
   .input-wrap,.panel select,.panel textarea {transition:border-color .18s,box-shadow .18s,background-color .18s}
@@ -21,19 +21,16 @@
   .pill:active {transform:scale(.98)}
   .text-link:hover,.crumb:hover,summary:hover,.reset:hover,.resource-row a:hover,.story:hover :is(h2,h3),.contact a[href^="mailto:"]:hover {color:var(--hover)}
   .under:hover .ico {transform:translateY(3px)}
-  .text-link:hover .i-arrow,.pill:hover .i-arrow,a.pane:hover .ico,.tool-card:hover .circle .ico {transform:translateX(3px)}
+  .text-link:hover .i-arrow,.pill:hover .i-arrow,a.pane:hover .ico {transform:translateX(3px)}
   .crumb:hover .ico,.text-link:hover .i-back {transform:translateX(-3px)}
-  .resource-row a:hover .i-up,.tile:hover .i-up {transform:translate(1px,-1px)}
   .reset:hover .ico {transform:rotate(-45deg)}
   .footer-grid a:not(.brand):hover,.fine a:hover,.signature:hover {color:white}
   #site-nav a:hover:after {transform:scaleX(1)}
   .menu-button:hover {background:#80808026}
   .tile:hover img,a.pane:hover img,.story:hover img {transform:scale(1.045)}
-  .tile:hover span,.tool-card:hover .circle {background:var(--red);color:white;border-color:transparent}
   .tool-card:hover,.library .tool-card:hover {transform:translateY(-4px);box-shadow:var(--lift)}
   .chips button:not([aria-pressed=true]):hover,.term-picks button:not([aria-pressed=true]):hover {background:#e3e3e7;color:var(--ink)}
   #question label:has([type=radio]):hover,.binary label:hover span {border-color:var(--ink)}
-  .pick:hover .ico {color:var(--red)}
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {scroll-behavior:auto!important;animation:none!important;transition:none!important}

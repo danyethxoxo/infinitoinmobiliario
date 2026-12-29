@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {consent} from './consultas.mjs';
 import {icon,whatsapp,link,heading,closePage,chips,disclosure,photo,phone} from './marca.mjs';
 const udi = JSON.parse(readFileSync(new URL('../udi-oficial.json',import.meta.url),'utf8'));
 if (!Object.entries(udi.rates).every(([day,rate])=>/^\d{4}-\d\d-\d\d$/.test(day)&&Number.isFinite(rate)&&rate>0)) throw Error('Valor de UDI no válido');
@@ -9,7 +10,7 @@ export const tools=[
  ['diagnostico','Diagnóstico inmobiliario','Define tus próximos pasos para comprar, vender o rentar.','map'],
  ['guias','Guías inmobiliarias','Consulta seis lecturas sobre crédito, documentos y ubicación.','guide']
 ];
-export const toolCards=(count=5)=>`<div class="tools-grid">${tools.slice(0,count).map(([id,title,desc,symbol])=>`<a class="tool-card" href="/${id}"><div class="tool-icon">${icon(symbol)}</div><div><h3>${title}</h3><p>${desc}</p></div><span class="circle">${icon('arrow')}</span></a>`).join('')}</div>`;
+export const toolCards=(count=5)=>`<div class="tools-grid">${tools.slice(0,count).map(([id,title,desc,symbol])=>`<a class="tool-card" href="/${id}"><div class="tool-icon">${icon(symbol)}</div><div><h3>${title}</h3><p>${desc}</p></div><span class="tool-label">${({hipoteca:'Calcular mensualidad',escrituracion:'Estimar gastos',isr:'Revisar requisitos',diagnostico:'Crear mi plan',guias:'Explorar guías'})[id]}</span></a>`).join('')}</div>`;
 export function hub(){
  return `<section class="shell library">
  <div class="title"><p class="eyebrow">Recursos inmobiliarios</p><h1>Herramientas</h1><p class="lead">Del primer presupuesto a la firma. Haz una estimación y prepara las preguntas para tu asesoría.</p></div>
@@ -26,7 +27,7 @@ function title(name,copy){
  return `<div class="tool-head"><a class="crumb" href="/herramientas">${icon('back')} Herramientas</a><h1>${name}</h1><p class="lead">${copy}</p></div>`;
 }
 function toolNav(id){
- return `<div class="shell more-tools">${heading('Más recursos','Sigue explorando.')}<div class="resource-row">${tools.filter(([k])=>k!==id).map(([k,t,,symbol])=>`<a href="/${k}">${icon(symbol)}${t}${icon('up')}</a>`).join('')}</div></div>`;
+ return `<div class="shell more-tools">${heading('Más recursos','Sigue explorando.')}<div class="resource-row">${tools.filter(([k])=>k!==id).map(([k,t,,symbol])=>`<a href="/${k}">${icon(symbol)}${t}</a>`).join('')}</div></div>`;
 }
 function amount(key,label,value='',prefix='$',hint='',max='1000000000'){
  const pesos=prefix==='$';
@@ -44,7 +45,7 @@ function shareDialog(){
  <div class="panel-top"><h2 id="share-heading" tabindex="-1" autofocus>Consulta con Almendra</h2><button data-close type="button" aria-label="Cerrar">${icon('close')}</button></div>
  <p class="note">Puedes editar el resumen antes de abrir WhatsApp. Tú decides si lo envías.</p>
  <label>Mensaje<textarea name="text" required maxlength="700" rows="9"></textarea></label>
- <div class="share-actions"><button type="button" data-close>Cancelar</button><button class="pill">${icon('wa')}Abrir WhatsApp</button></div>
+ <div class="share-agreement">${consent()}</div><div class="share-actions"><button type="button" data-close>Cancelar</button><button class="pill">${icon('wa')}Abrir WhatsApp</button></div>
  </form></dialog>`;
 }
 function balanceChart(){

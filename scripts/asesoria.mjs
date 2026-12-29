@@ -1,4 +1,6 @@
-import {cases,routes,homeFAQ,faq,zones,areas} from './contenido.mjs';
+import {officeAddress,officeHours} from './config.mjs';
+import {finder,portrait,symbol,consent} from './consultas.mjs';
+import {cases,routes,homeFAQ,faq,zones} from './contenido.mjs';
 import {photo,heading,icon,link,whatsapp,closePage,intro,disclosure,chips,email,phone} from './marca.mjs';
 import {storyCards,stories} from './portal.mjs';
 import {toolCards} from './secciones.mjs';
@@ -12,18 +14,8 @@ const fields=[
  ['Giro y horarios','Superficie útil','Presupuesto de adecuación','Acceso y carga'],
  ['Colonia y superficie','Costo de mantenimiento','Equipamiento','Disponibilidad y entrega']
 ];
-export function finder(){
- return `<form id="finder" action="https://wa.me/${phone}" method="get" aria-label="Pedir opciones por WhatsApp">
- <label>Operación<span class="pick">${icon('home')}<select name="op"><option>Compra</option><option>Renta</option></select>${icon('down')}</span></label>
- <label>Alcaldía o municipio<span class="pick">${icon('pin')}<input required name="zone" maxlength="80" list="areas" placeholder="¿En qué zona?" autocomplete="off"></span></label>
- <datalist id="areas">${areas.map(a=>`<option value="${a}"></option>`).join('')}</datalist>
- <label>Desde<span class="pick"><span>$</span><input inputmode="numeric" name="low" data-pesos placeholder="Mínimo" maxlength="15"></span></label>
- <label>Hasta<span class="pick"><span>$</span><input inputmode="numeric" name="high" data-pesos placeholder="Máximo" maxlength="15" required></span></label>
- <button class="pill">${icon('wa')}Pedir opciones</button>
- </form>`;
-}
 function tiles(){
- return `<div class="tile-grid">${services.slice(0,4).map(([id,title],i)=>`<a class="tile" href="/${id}">${photo(images[i])}<div><h3>${title}</h3><span>${icon('up')}</span></div></a>`).join('')}</div>`;
+ return `<div class="tile-grid">${services.slice(0,4).map(([id,title],i)=>`<a class="tile" href="/${id}">${photo(images[i])}<div>${symbol(id)}<h3>${title}</h3></div></a>`).join('')}</div>`;
 }
 const flow=[
  ['Presupuesto|Revisamos enganche, crédito y gastos de cierre.','Búsqueda|Elegimos colonias y filtramos por traslados y presupuesto.','Visitas|Comparamos estado físico, cuotas y servicios.','Oferta|Acordamos precio y condiciones sujetos a revisión documental.','Firma y entrega|Coordinamos banco, notaría, inventario y llaves.'],
@@ -39,11 +31,11 @@ export const home=()=>`<section class="hero">
  <picture><source media="(max-width:680px)" srcset="/assets/home-mobile.webp"><img src="/assets/home-infinito.webp" alt="" fetchpriority="high"></picture>
  <div class="shell hero-inner"><div class="hero-type"><p class="eyebrow">${icon('pin')} CDMX y Estado de México</p>
  <h1>Un espacio.<br>Infinitas posibilidades.</h1>
- <p class="lead">Soy Almendra Núñez. Te acompaño a comprar, vender o rentar tu próxima casa, departamento o local.</p>
+ <p class="lead">Soy Almendra Nuñez, asesora inmobiliaria. Te ayudo a comprar, vender o rentar tu casa, departamento o local.</p>
  <a class="under" href="#opciones">Explorar servicios ${icon('down')}</a></div>
  ${finder()}</div></section>
  <section id="opciones" class="block shell">${heading('Servicios inmobiliarios','¿Qué tienes en mente?',link('/necesitas','Todos los servicios'))}${tiles()}</section>
- <section class="shell advisor">${photo('living','portrait')}<div><p class="eyebrow">Almendra Núñez · KW Premier</p><h2>¿Cómo sería un buen día en tu nueva casa?</h2><p>Cuéntame qué quieres tener cerca y cuánto tiempo quieres pasar en el tráfico. Con eso y tu presupuesto, podemos elegir qué vale la pena visitar.</p>${whatsapp('Hablemos por WhatsApp','Quisiera platicar sobre mi búsqueda.')}</div></section>
+ <section class="shell advisor profile-card">${portrait()}<div><p class="eyebrow">Tu asesora · KW Premier</p><h2>Soy Almendra Nuñez.</h2><p>Cuéntame qué quieres tener cerca y cuánto tiempo quieres pasar en el tráfico. Con eso y tu presupuesto, podemos elegir qué vale la pena visitar.</p>${link('/conoceme','Conoce cómo trabajo')}</div></section>
  ${processBlock()}
  <section class="tinted"><div class="shell block">${heading('Herramientas','Haz tus cuentas.',link('/herramientas','Ver herramientas'))}${toolCards(3)}</div></section>
  <section class="shell block pair">
@@ -53,7 +45,7 @@ export const home=()=>`<section class="hero">
  <section class="tinted"><div class="shell block">${heading('Lecturas','Del blog.',link('/blog','Ver el blog'))}${storyCards(stories.slice(0,3),3)}</div></section>
  ${closePage('Quisiera recibir asesoría inmobiliaria.','Cuéntame qué buscas.')}`;
 export function properties(){
- return `<section class="hero search-hero"><picture><img src="/assets/editorial-budget.webp" alt="" fetchpriority="high"></picture><div class="shell hero-inner"><div class="hero-type"><p class="eyebrow">Propiedades · CDMX y Estado de México</p><h1>¿Qué espacio buscas?</h1><p class="lead">Indica tu zona y presupuesto en pesos. Se abrirá WhatsApp para que puedas pedirme opciones disponibles.</p></div>${finder()}</div></section>
+ return `<section class="hero search-hero"><picture><img src="/assets/editorial-budget.webp" alt="" fetchpriority="high"></picture><div class="shell hero-inner"><div class="hero-type"><p class="eyebrow">Propiedades · CDMX y Estado de México</p><h1>¿Qué espacio buscas?</h1><p class="lead">Elige qué necesitas y en qué zona. Preparo el mensaje para que puedas consultarme directamente por WhatsApp.</p></div>${finder()}</div></section>
  <section class="shell block" id="opciones">${heading('Tipos de operación','Prepara tu búsqueda.',link('/zonas','Explorar zonas'))}${tiles()}</section>${closePage()}`;
 }
 export function service(row,i){
@@ -68,7 +60,7 @@ export function service(row,i){
  return intro('Servicios · '+label,title,description,images[i],whatsapp('Consultar por WhatsApp',prompts[i]))+`
  <section class="shell block">${heading('Tu operación','Antes de decidir.',link('/guia-'+notes[3],'Leer la guía'))}
  <div class="steps">${checks.map((h,j)=>`<article><span>0${j+1}</span><h3>${h}</h3><p>${notes[j]}</p></article>`).join('')}</div></section>
- <section class="tinted"><div class="shell block split"><div>${heading('Cómo te acompaño',question)}${whatsapp(cta,prompts[i])}</div><div>${[first,review,next].map((p,j)=>disclosure(stepNames[j],'<p>'+p+'</p>','plan',j===0)).join('')}</div></div></section>
+ <section class="tinted"><div class="shell block split"><div>${heading('Cómo te acompaño',question)}${whatsapp(cta,prompts[i])}${i<3?`<p>${link('/formulario?operacion='+slug,'Prefiero llenar el formulario')}</p>`:''}</div><div>${[first,review,next].map((p,j)=>disclosure(stepNames[j],'<p>'+p+'</p>','plan',j===0)).join('')}</div></div></section>
  <section class="shell block split checklist"><div><p class="eyebrow">${label}</p><h2>Para tu primera consulta.</h2><p>Marca lo que ya tienes a la mano. Puedes imprimir la lista o guardarla como PDF.</p><button type="button" class="pill dark" data-print>${icon('print')}Imprimir lista</button></div>
  <div class="check-box">${fields[i].map(item=>`<label><input type="checkbox"><span>${item}</span></label>`).join('')}<output aria-live="polite">0 de 4 listos</output></div></section>
  ${slug==='rentar'?`<div class="shell">${link('/poner-en-renta','¿Eres propietario? Prepara tu inmueble')}</div>`:''}${closePage(prompts[i])}`;
@@ -79,14 +71,19 @@ export function serviceIndex(){
 }
 
 export function about(){
- return intro('Asesora inmobiliaria · KW Premier','Hola, soy Almendra Núñez.','Mi trabajo empieza por entender tu objetivo, explicarte las opciones y ordenar cada paso de la operación en CDMX y Estado de México.','living',whatsapp('Hablar conmigo','Me gustaría conocer tu asesoría.'))+`
+ return `<section class="page-hero shell bio">
+ <div><p class="eyebrow">Asesora inmobiliaria · KW Premier</p><h1>Hola, soy<br>Almendra Nuñez.</h1>
+ <p class="lead">Quiero saber qué necesitas de tu próxima casa o qué esperas de la venta de la tuya. Te acompaño en cada paso en CDMX y el Estado de México.</p>
+ ${whatsapp('Hablemos por WhatsApp','Me gustaría conocer tu asesoría.')}</div>
+ ${portrait(true)}</section>
  <section class="shell block split"><div>${heading('Mi forma de trabajar','¿Por qué trabajar conmigo?')}<p class="lead">Te acompaño desde la primera visita hasta la firma. Coordino contigo las consultas legales, fiscales y notariales y cuento con la red de KW Premier para dar difusión a tu propiedad.</p></div><div>
  ${[
  ['Una conversación honesta','Empezamos por tus motivos, presupuesto, tiempos y límites. Si identifico un costo o un riesgo, te lo explico antes de avanzar.'],
  ['Un precio con sustento','Comparo inmuebles, estado físico, ubicación y competencia activa. Distingo los precios de oferta de las ventas que podemos verificar.'],
  ['Seguimiento de cada visita','Revisamos la presentación, la difusión y los comentarios de las personas interesadas. Así podemos decidir cuándo ajustar la estrategia.'],
  ['Especialistas cuando hacen falta','Puedo coordinar la comunicación con notarios, valuadores y especialistas en crédito. La revisión jurídica y la formalización corresponden a los profesionales competentes.']
- ].map(([q,a],i)=>disclosure(q,'<p>'+a+'</p>','about',i===0)).join('')}</div></section>${closePage()}`;
+ ].map(([q,a],i)=>disclosure(q,'<p>'+a+'</p>','about',i===0)).join('')}</div></section>
+ <section class="shell office-details office-strip"><div><h2>Oficina KW Premier</h2><p>${officeAddress}.</p><p>${officeHours}</p></div>${whatsapp('Agendar una cita','Me gustaría agendar una cita en tu oficina de la Del Valle.')}</section>${closePage()}`;
 }
 export function locations(){
  return intro('Zonas','Colonias de CDMX','Compara dos direcciones con el mismo presupuesto. Visita en hora pico y al anochecer para evaluar el ruido, los trayectos y la vida en la calle.','city',link('/cdmx-o-estado-de-mexico','Comparar CDMX y Edomex'))+
@@ -99,9 +96,10 @@ export function questions(){
  ${['proceso','incomodas'].map((id,i)=>`<div data-faq-panel="${id}" ${i?'hidden':''}>${queryFAQ(faq.filter(([key])=>key===id).map(row=>row.slice(1)))}</div>`).join('')}</div></section>${closePage('Tengo una duda sobre mi operación.','¿Tienes otra pregunta?')}`;
 }
 export function contact(){
- return `<section class="shell block split contact" id="consulta"><div><p class="eyebrow">Almendra Núñez</p><h1>Cuéntame qué buscas.</h1><p class="lead">Puedes escribirme por WhatsApp o preparar una consulta por correo.</p>${whatsapp('Abrir WhatsApp','Me gustaría recibir asesoría.')}<p><a href="mailto:${email}">${email}</a></p>${link('/preguntas-frecuentes','Preguntas frecuentes')}</div>
- <form class="panel" id="brief"><h2>Consulta por correo</h2><label>Me interesa<select name="tema">${[...services.map(([id,label])=>[id,label]),['valor','Opinión de valor'],['otro','Otra consulta']].map(([id,t])=>`<option value="${id}">${t}</option>`).join('')}</select></label>
+ return `<section class="shell block split contact" id="consulta"><div><p class="eyebrow">Almendra Nuñez</p><h1>Cuéntame qué buscas.</h1><p class="lead">Puedes escribirme por WhatsApp o preparar una consulta por correo.</p>${whatsapp('Abrir WhatsApp','Me gustaría recibir asesoría.')}<p><a href="mailto:${email}">${email}</a></p>${link('/formulario','Completar solicitud de asesoría')}
+ <div class="office-details"><h2>Oficina KW Premier</h2><p>${officeAddress}.</p><p>${officeHours}</p><p>Para una visita, agenda tu cita con anticipación.</p></div></div>
+ <form class="panel" id="brief" method="dialog"><h2>Consulta por correo</h2><label>Me interesa<select name="tema">${[...services.map(([id,label])=>[id,label]),['valor','Opinión de valor'],['otro','Otra consulta']].map(([id,t])=>`<option value="${id}">${t}</option>`).join('')}</select></label>
  <label>Colonia o municipio<input name="zona" maxlength="90" placeholder="Ej. Coyoacán"></label>
  <label>Mensaje<textarea name="mensaje" rows="4" required maxlength="900" placeholder="Tipo de inmueble, presupuesto y fechas"></textarea></label>
- <button class="pill dark">${icon('mail')} Preparar correo</button><p class="note">Revisa y envía el mensaje desde tu aplicación de correo.</p></form></section>`;
+ ${consent()}<button class="pill dark">${icon('mail')} Preparar correo</button><p class="note">Revisa y envía el mensaje desde tu aplicación de correo.</p></form></section>`;
 }

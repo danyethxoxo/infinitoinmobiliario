@@ -1,0 +1,82 @@
+import {areas} from './contenido.mjs';
+import {icon, phone, email, whatsapp, esc} from './marca.mjs';
+
+// Los mismos campos de operación, zona e importe alimentan las dos vías de contacto.
+const modes=[
+ ['comprar','Comprar','Encontrar una propiedad'],
+ ['rentar','Rentar','Encontrar un espacio en renta'],
+ ['vender','Vender','Definir el precio de salida']
+];
+export const serviceSymbols={
+ comprar:'M6 17 20 5l14 12M10 16v18h20V16M17 34V23h6v11M16 16h8M29 12V7h3v8',
+ rentar:'M27 4a9 9 0 1 1-3 17.5L20 25h-4v4h-4v5H5v-7l13-13a9 9 0 0 1 9-10Z M29 9a2.5 2.5 0 1 1-.1 0M8 30l11-11',
+ vender:'M9 35V5h4v30M5 10h30M17 15h16v14H17zM20 10v5m10-5v5M21 23l4-4 4 4M23 23v3h4v-3',
+ 'locales-comerciales-cdmx':'M7 7h26l3 10a4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0L7 7ZM12 17l2-10m6 10V7m8 10L26 7M7 21v13h26V21M13 34v-9h6v9m5-8h4'
+};
+export const symbol=id=>`<svg class="property-icon" aria-hidden="true" viewBox="0 0 40 40" width="36" height="36" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="${serviceSymbols[id]}"/></svg>`;
+
+export const portrait=(priority=false)=>`<div class="portrait-frame"><img src="/assets/almendra-nunez-840.webp" srcset="/assets/almendra-nunez-480.webp 480w, /assets/almendra-nunez-840.webp 840w, /assets/almendra-nunez-1440.webp 1440w" sizes="(max-width:740px) 90vw, (max-width:1300px) 44vw, 580px" width="840" height="1120" alt="Almendra Nuñez, asesora de Infinito Inmobiliario" ${priority?'fetchpriority="high"':'loading="lazy"'} decoding="async"></div>`;
+export const privacyLink='<a href="/aviso-de-privacidad" target="_blank" rel="noopener noreferrer">Aviso de privacidad</a>';
+export const consent=()=>`<label class="approval"><input type="checkbox" required class="consent-check"><span>Autorizo a Almendra Nuñez a usar mis datos, incluidos los importes que comparta, para atender mi consulta. ${privacyLink}</span></label>`;
+function controls(){
+ return `<div class="query-fields">
+ <div class="query-part mode-part">
+ <label for="op-choice" id="op-title" class="query-label">¿Qué necesitas?</label>
+ <button type="button" class="query-control" id="op-choice" role="combobox" aria-haspopup="listbox" aria-controls="operations" aria-expanded="false" aria-labelledby="op-title">
+ <span class="op-icon">${symbol('comprar')}</span><span id="chosen-op">Comprar</span>${icon('down')}</button>
+ <input type="hidden" name="op" value="comprar">
+ <div id="operations" role="listbox" aria-labelledby="op-title" hidden class="option-panel">
+ ${modes.map(([id,label,description],i)=>`<div class="mode-choice" role="option" id="mode-${id}" aria-selected="${i===0}" data-mode-key="${id}">${symbol(id)}<div><strong>${label}</strong><small>${description}</small></div>${icon('check')}</div>`).join('')}
+ </div></div>
+ <div class="query-part zone-part">
+ <label class="query-label" for="zone" id="zone-title">¿En qué alcaldía quieres comprar?</label>
+ <div class="query-control">${icon('pin')}<input id="zone" name="zone" type="text" maxlength="80" required placeholder="Alcaldía o municipio" autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="zones" aria-autocomplete="list" aria-describedby="zone-note">
+ <button class="zone-toggle" type="button" tabindex="-1" aria-label="Ver zonas" aria-controls="zones">${icon('down')}</button></div>
+ <div hidden class="option-panel" id="zones" role="listbox" aria-labelledby="zone-title">
+ ${[areas.slice(0,16),areas.slice(16)].map((list,g)=>`<div role="group" aria-labelledby="group-${g}"><span class="zone-heading" id="group-${g}">${g?'Estado de México':'Ciudad de México'}</span>${list.map((z,i)=>`<div id="place-${g}-${i}" role="option" data-place="${esc(z)}" aria-selected="false">${esc(z)}${icon('check')}</div>`).join('')}</div>`).join('')}
+ <div hidden role="option" id="custom-zone" data-place="" aria-selected="false"><span></span>${icon('check')}</div>
+ </div><span id="zone-note" class="sr">Escribe tu zona o elige una opción. También puedes ingresar otro municipio.</span></div>
+ <div class="query-part amount-part">
+ <label class="query-label" for="high" id="price-title">Presupuesto máximo</label>
+ <div class="query-control"><span class="max-word">Hasta</span><span>$</span><input id="high" name="high" data-pesos inputmode="decimal" autocomplete="off" maxlength="17" placeholder="3,000,000" required aria-describedby="money-unit"><span class="money-suffix" id="money-unit">MXN</span></div>
+ </div></div>
+ <p id="pricing-tip" hidden>¿Aún no lo sabes? Puedes dejarlo en blanco. Juntos comparamos propiedades de tu zona para definir el precio de salida.</p>`;
+}
+export function finder(){
+ return `<form id="finder" class="inquiry" data-whatsapp="https://wa.me/${phone}" method="dialog" novalidate aria-label="Pedir asesoría por WhatsApp">
+ ${controls()}
+ <label class="approval query-consent"><input type="checkbox" required class="consent-check"><span>Autorizo a Almendra Nuñez a usar mi zona y el importe que indique para atender mi consulta por WhatsApp. ${privacyLink}</span></label>
+ <button class="pill query-submit" disabled type="submit">${icon('wa')}<span>Pedir opciones</span></button>
+ <p class="query-error" id="inquiry-error" role="alert" hidden></p>
+ </form>`;
+}
+
+
+export function leadPage(){
+ return `<section class="shell lead-page">
+ <div class="lead-intro"><p class="eyebrow">Asesoría inmobiliaria · CDMX y Edomex</p>
+ <h1>Cuéntame tus planes.</h1>
+ <p class="lead">Comparte lo que buscas o lo que quieres vender. Con esos datos puedo orientarte desde la primera conversación.</p>
+ <a class="lead-profile" href="/conoceme">${portrait()}<span><strong>Almendra Nuñez</strong><small>Asesora inmobiliaria · KW Premier</small></span></a>
+ <div class="direct-option"><p>¿Prefieres conversar ahora?</p>${whatsapp('WhatsApp directo','Me gustaría hablar contigo sobre una propiedad.')}</div>
+ <div class="share-form"><button type="button" class="copy-form" hidden>${icon('copy')}<span>Copiar enlace</span></button>
+ <a href="/assets/formulario-qr.png" download="Infinito-Inmobiliario-Formulario.png" aria-label="Descargar código QR del formulario">${icon('qr')}Descargar QR</a><span class="sr" role="status" id="copy-status"></span></div>
+ </div>
+ <noscript><p class="fallback">Activa JavaScript para preparar tu solicitud o escribe a <a href="mailto:${email}">${email}</a>.</p></noscript>
+ <form class="panel inquiry" id="prospect" data-whatsapp="https://wa.me/${phone}" method="dialog" novalidate aria-labelledby="inquiry-heading">
+ <h2 id="inquiry-heading">Tu solicitud de asesoría</h2>
+ <label>¿Cómo te llamas?<input name="client" autocomplete="given-name" maxlength="60" required placeholder="Tu nombre"></label>
+ ${controls()}
+ <label>Tipo de propiedad<select name="property"><option>Casa</option><option>Departamento</option><option>Local comercial</option><option>Oficina</option><option>Terreno</option><option>Otro</option><option selected>Por definir</option></select></label>
+ <label>¿Qué más te gustaría contarme? <small>(opcional)</small><textarea name="details" rows="3" maxlength="450" aria-describedby="detail-note" placeholder="Colonia, recámaras, fechas o algo que sea importante para ti."></textarea></label>
+ <p id="detail-note" class="note">Evita incluir identificaciones, datos bancarios o la dirección exacta.</p>
+ <fieldset class="via"><legend>¿Cómo quieres enviar tu consulta?</legend>
+ <div>${[['wa','WhatsApp'],['mail','Correo']].map(([k,label],i)=>`<label><input type="radio" name="channel" value="${k}" ${i?'':'checked'}>${icon(k)}${label}</label>`).join('')}</div></fieldset>
+ ${consent()}
+ <p class="query-error" id="inquiry-error" role="alert" hidden></p>
+ <button class="pill query-submit" disabled>${icon('wa')}<span>Continuar a WhatsApp</span></button>
+ <p class="note delivery-note" id="delivery" role="status">Revisa el borrador y envíalo desde WhatsApp. Tu número servirá para responderte.</p>
+ <a class="text-link" href="mailto:${email}" hidden id="contact-email">${email}</a>
+ </form>
+ </section>`;
+}

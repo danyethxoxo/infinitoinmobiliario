@@ -270,7 +270,7 @@
     draft.addEventListener('input', () => draft.setCustomValidity(draft.value.trim() ? '' : 'Escribe tu mensaje.'));
     all('[data-close]', dialog).forEach(button => button.addEventListener('click', () => dialog.close()));
     dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
-    dialog.addEventListener('close', () => { draft.value = ''; });
+    dialog.addEventListener('close', () => { draft.value = ''; one('.consent-check',dialog).checked = false; });
     one('form', dialog).addEventListener('submit', () => requestAnimationFrame(() => dialog.close()));
 
     function paperValues() {
