@@ -1,42 +1,29 @@
-﻿# Mapa del código
+# Mapa del código
 
-Sitio estático de Infinito Inmobiliario / Almendra Núñez. Trabajar desde esta raíz, conservar UTF-8 y consultar solo archivos relacionados con la petición.
+Sitio estático de Infinito Inmobiliario para Almendra Núñez. Trabajar desde esta raíz y conservar UTF-8.
 
 | Necesidad | Fuente |
 | --- | --- |
-| Páginas base, navegación, encabezado, pie y metadatos | scripts/build.mjs |
-| Secciones adicionales, FAQ, diagnósticos y guías | scripts/enrich.mjs |
-| Diseño base y móvil | styles.css |
-| Animaciones | motion.css |
-| Estilos de contenido y herramientas | content.css |
-| Menú, introducción, revelado y scroll | site.js |
-| ISR, consulta UDI, FAQ y orientación | tools.js |
-| Datos fiscales y UDI | tarifas-cdmx-2026.json, udi-oficial.json |
-| Recursos gráficos | assets/ |
-| Contexto y pendientes | README.md |
-| Dominio y configuración estática | CNAME, .nojekyll |
+| Rutas, SEO, metadatos, sitemap y plantillas | scripts/build.mjs |
+| Marca, iconos, WhatsApp, navegación y pie | scripts/marca.mjs |
+| Portada, servicios, contacto, zonas y preguntas | scripts/asesoria.mjs, scripts/contenido.mjs |
+| Blog, artículos y guías | scripts/portal.mjs, scripts/articulos.mjs, scripts/contenido.mjs |
+| Vistas de herramientas y diagnóstico | scripts/secciones.mjs |
+| Valores publicados de UDI | udi-oficial.json, scripts/udi.mjs |
+| Diseño, navegación y adaptación móvil | styles.css |
+| Herramientas, lectura, animación e impresión | content.css, portal.css, motion.css |
+| Alternativa sin JavaScript | fallback.css |
+| Navegación, filtros y consultas | site.js |
+| Simuladores, gráfica, ISR y diagnóstico | tools.js |
+| Imágenes y tipografía | assets/ |
+| Publicación y pendientes | README.md, CNAME, .nojekyll |
 
-## Páginas
+## Flujo
 
-Principales: index.html, conoceme.html, propiedades.html, necesitas.html, herramientas.html, contacto.html.
-Guías: guia-*.html, generadas por enrich.mjs.
-Redirecciones: comprar.html, vender.html y rentar.html hacia secciones de necesitas.html; asesora.html hacia conoceme.html.
-
-## Flujo y ahorro de contexto
-
-- Modificar HTML en sus generadores; los resultados se sobrescriben.
-- Ejecutar `node scripts/build.mjs` desde la raíz al cambiar fuentes HTML. Ya importa enrich.mjs. No ejecutar enrich.mjs por separado: puede duplicar secciones.
-- CSS, JS y JSON independientes no requieren regenerar HTML.
-- Buscar antes de leer: `rg -n 'patrón' scripts/build.mjs scripts/enrich.mjs` o `rg -n 'selector' site.js tools.js`.
-- Para HTML en PowerShell: `rg -n -g '*.html' 'patrón' .`.
-- Evitar inventarios repetidos y volcar archivos completos: HTML y CSS tienen líneas largas. Extraer fragmentos alrededor de coincidencias.
-- Verificar únicamente lo afectado: sintaxis con `node --check archivo.js`; escritorio y móvil para cambios visuales; HTTP local para fetch de JSON.
-- No introducir frameworks, dependencias, auditorías o pruebas ajenas a la petición sin necesidad.
-- Comprobar si hay repositorio antes de usar Git; no publicar sin solicitud.
+- Modificar HTML en sus generadores. Ejecutar `node scripts/build.mjs` desde la raíz y revisar los resultados antes de publicar.
+- CSS y JS independientes requieren subir la versión de caché en `scripts/build.mjs` si se quiere forzar su actualización al publicar.
+- Mantener accesibles las rutas sin extensión y la redirección de `/asesora`. Conservar la identidad negra, blanca y roja y la fotografía principal proporcionada por el usuario.
+- Buscar por selector o ruta antes de consultar archivos largos. Comprobar sintaxis con `node --check` y verificar los cambios visuales por HTTP en escritorio y móvil.
+- Conservar la arquitectura estática sin dependencias nuevas innecesarias. No publicar sin solicitud.
+- Preservar fuentes oficiales, fechas y avisos orientativos. No inventar inmuebles, testimonios, datos de contacto, tarifas, descuentos ni valores de UDI. La actualización de datos es manual y se documenta en README.md.
 - Mantener este mapa breve y actualizado, sin registros de sesión.
-
-Consultar README.md para pendientes del catálogo, contacto e indexación. No inventar propiedades, testimonios, teléfonos, tarifas ni valores UDI. Conservar fuentes y fechas oficiales y el carácter orientativo de los diagnósticos.
-
-Portada: assets/home-infinito.jpg (imagen proporcionada por el usuario). Dirección visual: fotografía amplia, fondos claros y arena, secciones separadas y acento verde. styles.css define el sistema; content.css adapta formularios y guías.
-
-Actualizaci?n: scripts/marca.mjs genera la portada, servicios, contacto y SEO. Comprar, vender y rentar ya son p?ginas propias. Solo asesora.html redirige.

@@ -1,99 +1,107 @@
-import {owner} from './asesoria.mjs';
 import fs from 'node:fs';
+import {root,mark,header,footer,email,phone,esc} from './marca.mjs';
+import {home,properties,about,locations,questions,services,service,serviceIndex,contact} from './asesoria.mjs';
+import {tools,hub,calculator,orientation} from './secciones.mjs';
+import {homeFAQ,faq} from './contenido.mjs';
+import {stories,readingList,blog,reading,published} from './portal.mjs';
 
-import {home,services,extra,contact,logo,finish} from './marca.mjs';
-const nav = [
-  
-  ['conoceme.html', 'Conóceme'],
-  ['propiedades.html', 'Propiedades'],
-  ['necesitas.html', 'Servicios'],
-  ['herramientas.html', 'Herramientas'],
-  ['contacto.html', 'Contacto']
-];
-const brand = 'Almendra Núñez <span>•</span> Infinito Inmobiliario';
-const support = 'Asesoría personalizada en bienes raíces en CDMX, respaldada por la metodología, tecnología y red comercial de KW Premier | Keller Williams.';
-const disclaimer = 'Cálculo estimado con fines informativos; la liquidación definitiva siempre la determina el notario público al día de la firma.';
-const pages = [owner,...extra,
-  {
-    file:'index.html', title:'Bienes raíces en CDMX | Venta y renta de casas y departamentos', eyebrow:'Bienes raíces en Ciudad de México',
-    headline:'<span>Un espacio.</span> <em>Infinitas posibilidades.</em>',
-    description:'Soy Almendra Núñez. Te acompaño a comprar, vender o rentar casas, departamentos y locales comerciales en CDMX.',
-    cta:'Explorar propiedades', href:'propiedades.html',
-    body:home
-  },
-  {
-    file:'conoceme.html', title:'Almendra Núñez, asesora inmobiliaria en CDMX', eyebrow:'Almendra Núñez',
-    headline:'Acompañamiento con <em>método.</em>',
-    description:'Mi trabajo empieza por entender tu objetivo, explicar las opciones con claridad y ordenar cada paso de la operación.',
-    cta:'Explora las herramientas', href:'herramientas.html',
-    body:`<section class="content shell"><h2>Mi forma de trabajar</h2><p>${support}</p><div class="feature-list">
-      <div class="feature reveal"><b>01</b><h3>Transparencia</h3><p>Presentar datos, condiciones y riesgos para que puedas decidir con información.</p></div>
-      <div class="feature reveal"><b>02</b><h3>Valuación real</h3><p>Comparar inmuebles y actividad de mercado antes de definir una estrategia comercial.</p></div>
-      <div class="feature reveal"><b>03</b><h3>Proceso ordenado</h3><p>Dar seguimiento a prospectos, documentación y etapas de comercialización.</p></div>
-    </div><p class="notice">La red de agentes y los portales amplían el alcance comercial. Cuando la operación lo requiere, coordinamos la vinculación con notarios, brókers hipotecarios y valuadores. La certeza jurídica del acto corresponde al notario público y a la validación registral.</p></section>`
-  },
-  {
-    file:'propiedades.html', title:'Casas, departamentos y locales en CDMX', eyebrow:'Propiedades en Ciudad de México',
-    headline:'¿Qué espacio <em>buscas?</em>',description:'Elige el tipo de operación para preparar tu búsqueda. Te comparto opciones disponibles según tu presupuesto, la zona y tus fechas.',
-    href:'#opciones',cta:'Ver opciones',body:services
-  },
-  {
-    file:'necesitas.html', title:'Asesoría para comprar, vender y rentar en CDMX', eyebrow:'Tu punto de partida',
-    headline:'Primero, entendamos <em>tu objetivo.</em>',
-    description:'Elige la ruta que corresponde a tu momento. Cada una comienza con las preguntas que realmente cambian la decisión.',
-    cta:'Ver herramientas', href:'herramientas.html',
-    body:`<section class="content shell"><h2>Tres caminos</h2><div class="feature-list">
-      <article class="feature reveal" id="comprar"><b>01 / COMPRAR</b><h3>¿Para qué zona te alcanza?</h3><p>Presupuesto, tipo de crédito y alcaldía deseada son el comienzo. Antes de visitar, reserva una parte del presupuesto para los gastos de cierre.</p><a class="text-link" href="herramientas.html#escrituracion">Ver escrituración</a></article>
-      <article class="feature reveal" id="vender"><b>02 / VENDER</b><h3>¿Cuánto vale tu propiedad?</h3><p>Colonia, superficie, distribución y situación documental permiten preparar un estudio comparativo de mercado; una cifra automática no sustituye ese estudio.</p><a class="text-link" href="herramientas.html#isr">Revisar posible exención ISR</a></article>
-      <article class="feature reveal" id="rentar"><b>03 / RENTAR</b><h3>¿Cómo avanzar con claridad?</h3><p>Para propietarios: documentos, perfil del inquilino y póliza jurídica. Para inquilinos: requisitos, presupuesto y tiempos.</p><a class="text-link" href="contacto.html">Conocer el siguiente paso</a></article>
-    </div></section>`
-  },
-  {
-    file:'herramientas.html', title:'Herramientas y guías inmobiliarias de CDMX', eyebrow:'Información para decidir',
-    headline:'Los números también cuentan <em>la historia.</em>',
-    description:'Herramientas orientativas y guías para entender costos, impuestos y documentos antes de firmar.',
-    cta:'Ir al simulador ISR', href:'#isr',
-    body:`<section class="content shell" id="escrituracion"><h2>Escrituración CDMX</h2><div class="notice"><strong>Cómo comparar presupuestos de escrituración</strong><p>Pide a la notaría un desglose de impuestos, derechos, certificados y honorarios. Compara cotizaciones para el mismo inmueble y confirma la vigencia de cada importe.</p><p>${disclaimer}</p></div></section>
-    <section class="content shell" id="isr"><h2>Diagnóstico de exención ISR</h2><p>Responde tres preguntas para conocer qué revisar con el notario.</p>
-      <form id="isr-form" class="diagnostic">
-        <label>¿Es tu casa habitación y puedes acreditarlo?<select name="home" required><option value="">Selecciona</option><option value="yes">Sí</option><option value="no">No</option></select></label>
-        <label>¿Aplicaste esta exención en los últimos 3 años?<select name="prior" required><option value="">Selecciona</option><option value="yes">Sí</option><option value="no">No</option></select></label>
-        <label>Precio estimado de venta (MXN)<input name="price" type="number" min="1" step="1" inputmode="numeric" required placeholder="Ej. 4500000"></label>
-        <button class="action-button" type="submit">Ver orientación</button>
-      </form><div id="isr-result" class="notice" role="status" aria-live="polite" hidden></div>
-      <p class="legal-note">${disclaimer} La exención requiere formalización ante fedatario público. El límite legal es 700,000 UDIS y no se fija en pesos: depende del valor oficial de la UDI de la fecha.</p>
-      <p class="source-note">Fuentes: <a href="https://wwwmat.sat.gob.mx/articulo/15199/articulo-93">SAT, artículo 93 LISR</a> · <a href="https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?accion=consultarCuadro&idCuadro=CP150&locale=es&sector=26">Banco de México, valor de UDIS</a></p>
-    </section>`
-  },
-  {
-    file:'contacto.html', title:'Contacto con Almendra Núñez en CDMX', eyebrow:'Hablemos',
-    headline:'Una buena decisión empieza con <em>una conversación.</em>',
-    description:'Cuéntale a Almendra si quieres comprar, vender o rentar en CDMX.',
-    cta:'Escribir a Almendra', href:'#consulta',
-    body:`${contact}
-    <section class="content shell" id="faq"><h2>Preguntas frecuentes</h2><div class="faq-tabs" role="group" aria-label="Categorías de preguntas"><button class="faq-tab active" type="button" data-faq="proceso" aria-pressed="true">Dudas del proceso</button><button class="faq-tab" type="button" data-faq="incómodas" aria-pressed="false">Preguntas incómodas</button></div>
-      <div class="faq-panel" data-faq-panel="proceso">
-        <details><summary>¿Quién paga el ISR y los gastos de escrituración?</summary><p>En general, el vendedor revisa su ISR y el comprador cubre adquisición y escrituración. El notario determina los importes aplicables a la operación concreta. <a href="herramientas.html#isr">Revisa el diagnóstico ISR.</a></p></details>
-        <details><summary>¿Qué documentos necesito para vender en CDMX?</summary><p>Empieza por escritura inscrita, identificación, datos fiscales y comprobantes de predial y agua. El expediente exacto depende del inmueble y lo revisa el notario. <a href="necesitas.html#vender">Inicia tu ruta de venta.</a></p></details>
-        <details><summary>¿Puedo vender si aún tengo hipoteca?</summary><p>Sí puede estructurarse una venta con liquidación y cancelación de hipoteca durante el cierre, sujeta a las condiciones del acreedor y del notario. <a href="necesitas.html#vender">Prepara tu diagnóstico.</a></p></details>
-      </div><div class="faq-panel" data-faq-panel="incómodas" hidden>
-        <details><summary>¿Por qué trabajar con una asesora si puedo publicar gratis?</summary><p>Publicar es solo una parte: también hay que definir precio, filtrar interesados, preparar documentación y dar seguimiento. <a href="conoceme.html">Conoce la metodología de Almendra.</a></p></details>
-        <details><summary>¿Por qué me proponen un contrato de exclusiva?</summary><p>Una exclusiva puede dar claridad sobre inversión comercial, responsabilidades y seguimiento. Sus términos se deben explicar y acordar antes de firmar. <a href="necesitas.html#vender">Revisa tu ruta de venta.</a></p></details>
-        <details><summary>¿Qué pasa si mi propiedad no se vende en 90 días?</summary><p>Se revisan precio, visitas, respuesta del mercado y presentación para ajustar la estrategia. Los plazos y compromisos concretos deben constar en el acuerdo de servicio. <a href="necesitas.html#vender">Empieza con un estudio comparativo.</a></p></details>
-      </div></section>`
-  }
-];
-function escape(value){return value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
-for(const page of pages){
-  const links=nav.map(([url,label])=>`<a href="${url}"${page.file===url?' aria-current="page"':''}${url==='contacto.html'?' class="nav-cta"':''}>${label}</a>`).join('');
-  const hero=`<section class="${page.file==='index.html'?'hero':'page-hero'} shell"><p class="eyebrow reveal">${page.eyebrow}</p><h1 class="reveal">${page.headline}</h1><div class="${page.file==='index.html'?'hero-bottom':'bottom subline'} reveal"><p>${page.description}</p><a class="text-link" href="${page.href}">${page.cta}</a></div>${page.file==="index.html"?'<a class="down" href="#opciones" aria-label="Ver servicios">↓</a>':""}</section>`;
-  const html=`<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex"><meta name="description" content="${escape(page.description)}"><title>${page.title} | Almendra Núñez · Infinito Inmobiliario</title><link rel="stylesheet" href="styles.css?v=kw3"><link rel="stylesheet" href="motion.css?v=kw3"><link rel="stylesheet" href="content.css?v=kw3"><script defer src="site.js"></script><script defer src="tools.js"></script></head><body class="${page.file==='index.html'?'home':'interior'}"><header><a class="brand" href="index.html" aria-label="Almendra Núñez, inicio">${logo}</a><button class="menu-button" aria-controls="site-nav" aria-expanded="false">Menú</button><nav id="site-nav" aria-label="Navegación principal">${links}</nav></header><main>${hero}${page.body}</main><footer><a class="brand" href="index.html">${logo}</a><small>Almendra Núñez · KW Premier · CDMX</small><div class="links"><a href="conoceme.html">Conóceme</a><a href="herramientas.html">Herramientas</a><a href="contacto.html#faq">Preguntas frecuentes</a></div></footer></body></html>`;
-  fs.writeFileSync(page.file,html);
+const agent={'@type':'RealEstateAgent','@id':root+'/#infinito',name:'Infinito Inmobiliario',url:root+'/',telephone:'+'+phone,email,areaServed:['Ciudad de México','Estado de México']};
+const pages=new Map();
+const version='20261229b';
+const site={'@type':'WebSite','@id':root+'/#sitio',url:root+'/',name:agent.name,inLanguage:'es-MX'};
+const titles={
+ 'colonias-invertir-cdmx-2026':'5 colonias para invertir en CDMX en 2026',
+ 'escriturar-casa-cdmx':'Cómo escriturar una casa en CDMX',
+ 'jornada-notarial-cdmx':'Jornada Notarial en CDMX y requisitos',
+ 'exencion-isr-venta-casa':'Exención de ISR al vender tu casa',
+ 'cdmx-o-estado-de-mexico':'Comprar casa en CDMX o Estado de México',
+ 'checklist-departamento-usado':'7 revisiones para comprar un departamento usado',
+ 'costo-real-renta-cdmx':'Cuánto cuesta rentar en CDMX',
+ 'errores-al-vender':'5 errores que frenan la venta de tu casa',
+ 'credito-bancario-infonavit-cofinavit':'Hipoteca bancaria, Infonavit o Cofinavit',
+ 'asesor-inmobiliario-certificado':'Qué hace un asesor inmobiliario certificado'
+};
+const descriptions={
+ hipoteca:'Calcula tu mensualidad hipotecaria en pesos, ajusta el enganche, el plazo y la tasa fija y consulta el saldo pendiente al final de cada año.',
+ escrituracion:'Estima cuánto reservar para escriturar tu casa o departamento en CDMX y compara los gastos con y sin el beneficio de Jornada Notarial.',
+ diagnostico:'Responde tres preguntas para preparar la compra, venta o renta de una propiedad en CDMX o Edomex. Obtén una lista de próximos pasos.',
+ isr:'Revisa las condiciones de la exención de ISR al vender tu casa en México y compara el precio con la referencia en UDIS de la fecha elegida.',
+ blog:'Lee diez artículos sobre compraventa y renta en CDMX y Estado de México. Explora guías legales, colonias, créditos y consejos para vender.',
+ guias:'Seis guías para comparar créditos y colonias, preparar una venta, detectar señales de fraude y rentar vivienda en Ciudad de México.',
+ 'guia-comprar-rentar-cdmx':'Compara el enganche, los gastos de cierre, la renta mensual y tus planes de mudanza para decidir si comprar o rentar vivienda en CDMX.',
+ 'guia-fraudes-inmobiliarios':'Revisa identidad, documentos y condiciones de pago antes de dar un apartado o firmar la compra o renta de una propiedad.',
+ 'guia-credito-hipotecario':'Compara el crédito hipotecario de un banco con Infonavit y Cofinavit. Prepara tu precalificación y estima los gastos de compra.',
+ 'guia-renta-segura':'Consulta qué revisar al rentar una propiedad en CDMX, desde los requisitos del contrato hasta la entrega de llaves y el inventario.',
+ 'guia-plusvalia-colonias-cdmx':'Aprende a comparar viviendas similares, revisar los servicios y evaluar la movilidad de una colonia antes de invertir en CDMX.',
+ 'guia-casa-heredada-hipoteca':'Organiza los documentos y las preguntas para la notaría antes de vender una casa heredada o con hipoteca vigente en México.'
+};
+const parents={necesitas:'Servicios',propiedades:'Propiedades',herramientas:'Herramientas',blog:'Blog',guias:'Guías'};
+function breadcrumb(id,title,section){
+ const chain=[['','Inicio']];
+ if(section!==id&&parents[section])chain.push([section,parents[section]]);
+ if(id.startsWith('guia-'))chain.push(['guias',parents.guias]);
+ chain.push([id,title]);
+ return {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:chain.map(([path,name],i)=>({
+  '@type':'ListItem',position:i+1,name,item:root+'/'+path
+ }))};
 }
-for(const [oldPage,target] of [['asesora.html','conoceme']]){
-  fs.writeFileSync(oldPage,`<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${target}"><meta name="robots" content="noindex"><link rel="canonical" href="https://infinitoinmobiliario.com/${target}"><title>Redirigiendo | Infinito Inmobiliario</title></head><body><p>Esta sección cambió de dirección. <a href="${target}">Ir a la página actual</a>.</p></body></html>`);
+function page(id,title,description,body,{section=id,image,article=false,questions=[],theme=''}={}){
+ if(pages.has(id))throw Error('Ruta duplicada '+id);
+ const url=root+'/'+(id==='index'?'':id),cover=root+(image?'/assets/editorial-'+image+'.webp':'/assets/home-infinito.webp');
+ description=descriptions[id] || description;
+ const kind={contacto:'ContactPage',conoceme:'AboutPage',blog:'CollectionPage',guias:'CollectionPage'};
+ const schema={'@context':'https://schema.org','@type':article?'BlogPosting':kind[id]||'WebPage',isPartOf:site,
+  name:title,description,url,inLanguage:'es-MX',image:cover,publisher:agent,
+  ...(article?{headline:title,author:{'@type':'Organization',name:agent.name},...(article==='post'?{datePublished:published}:{})}:{})};
+ const structured=[schema];
+ if(id!=='index')structured.push(breadcrumb(id,title,section));
+ if(questions.length)structured.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))});
+ const document=`<!doctype html>
+<html lang="es-MX"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(titles[id] || title)} | Infinito Inmobiliario</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${url}"><link rel="icon" href="/icon.svg">
+<meta property="og:locale" content="es_MX"><meta property="og:site_name" content="Infinito Inmobiliario">
+<meta property="og:url" content="${url}"><meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${cover}">
+<meta property="og:type" content="${article?'article':'website'}"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="font" href="/assets/dm-sans.woff2" type="font/woff2" crossorigin>
+${['styles','content','portal','motion'].map(f=>`<link rel="stylesheet" href="/${f}.css?v=${version}">`).join('\n')}
+${structured.map(s=>`<script type="application/ld+json">${JSON.stringify(s).replaceAll('<','\\u003c')}</script>`).join('\n')}
+${id==='index'?'<script>if(/^[/]index[.]html$/i.test(location.pathname))location.replace("/"+location.search+location.hash)</script>':''}
+<noscript><link rel="stylesheet" href="/fallback.css?v=${version}"></noscript>
+<script defer src="/site.js?v=${version}"></script>
+${['hipoteca','escrituracion','isr','diagnostico','herramientas'].includes(id)?`<script defer src="/tools.js?v=${version}"></script>`:''}
+</head><body class="${theme||'interior'}" data-page="${id}">
+${header(id,section)}
+<main id="contenido">${['hipoteca','escrituracion','isr','diagnostico'].includes(id)?'<noscript><p class="shell fallback">Activa JavaScript para usar la herramienta o consulta a Almendra por WhatsApp.</p></noscript>':''}${body}</main>
+${footer()}
+</body></html>`;
+ pages.set(id,{document:document.replace(/[ \t]+$/gm,''),url});
 }
-await import('./enrich.mjs');
-
-finish(pages);
-await import('./portal.mjs');
+page('index','Bienes raíces en CDMX y Edomex','Almendra Núñez te acompaña a comprar, vender o rentar casas, departamentos y locales comerciales en Ciudad de México y Estado de México.',home(),{theme:'home',questions:homeFAQ});
+page('conoceme','Almendra Núñez, asesora inmobiliaria en CDMX','Conoce cómo trabaja Almendra Núñez con el respaldo de KW Premier en la compra, venta y renta de inmuebles.',about(),{image:'living'});
+page('propiedades','Casas, departamentos y locales en CDMX y Edomex','Solicita opciones de compra o renta por zona y presupuesto directamente a Almendra Núñez.',properties(),{theme:'home',image:'budget'});
+page('necesitas','Asesoría para comprar, vender y rentar en CDMX','Prepara una venta, elige vivienda o encuentra un local con asesoría para cada etapa.',serviceIndex(),{image:'rental'});
+services.forEach((row,i)=>page(row[0],row[2],row[3],service(row,i),{image:['visit','rental','agreement','shop','kitchen'][i],section:'necesitas'}));
+page('zonas','Colonias de CDMX y municipios del Edomex','Compara tiempos de traslado, servicios y ubicación de colonias y municipios metropolitanos.',locations(),{section:'propiedades',image:'city'});
+page('contacto','Contacto con Almendra Núñez','Escribe a Almendra Núñez por WhatsApp o correo para recibir asesoría inmobiliaria en CDMX y Estado de México.',contact());
+page('preguntas-frecuentes','Preguntas frecuentes sobre bienes raíces en CDMX','Resuelve dudas sobre comisiones, trámites, ventas con hipoteca y asesoría inmobiliaria.',questions(),{questions:faq.map(row=>row.slice(1))});
+page('herramientas','Calculadoras y herramientas inmobiliarias','Simula tu crédito, estima gastos de escrituración en CDMX y consulta guías para comprar o vender.',hub(),{image:'budget'});
+tools.slice(0,4).forEach(([id,name,desc],i)=>page(id,[name,'Gastos de escrituración en CDMX','ISR al vender tu vivienda',name][i],desc,i<2?calculator(i===0):orientation(i===2),{section:'herramientas'}));
+page('blog','Blog inmobiliario de CDMX y Estado de México','Guías sobre trámites, colonias, hipotecas y venta de vivienda en CDMX y Edomex.',blog());
+page('guias','Guías inmobiliarias de CDMX','Seis guías sobre crédito, compraventa, prevención de fraude y renta de vivienda.',blog(true),{section:'herramientas'});
+for(const a of [...stories,...readingList])page(a.slug,a.title,a.description,reading(a),{article:a.time?'post':'guide',section:a.time?'blog':'herramientas',image:a.image});
+for(const [id,{document}] of pages){
+ for(const [,path] of document.matchAll(/href="\/([^"?#]*)/g)){
+  if(!pages.has(path||'index')&&!path.includes('.'))throw Error('Enlace sin destino en '+id+': '+path);
+ }
+ if(document.match(/<h1\b/g)?.length!==1||document.includes('>undefined<'))throw Error('Contenido incompleto en '+id);
+ fs.writeFileSync(id+'.html',document);
+}
+fs.writeFileSync('asesora.html','<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/conoceme"><meta name="robots" content="noindex"><link rel="canonical" href="'+root+'/conoceme"><title>Almendra Núñez</title></head><body><a href="/conoceme">Conoce a Almendra</a></body></html>');
+fs.writeFileSync('icon.svg',mark.replaceAll('currentColor','#b40101'));
+fs.writeFileSync('robots.txt','User-agent: *\nAllow: /\nSitemap: '+root+'/sitemap.xml\n');
+fs.writeFileSync('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...pages.values()].map(({url})=>'<url><loc>'+url+'</loc></url>').join('\n')+'\n</urlset>');
+console.log('Generadas '+pages.size+' páginas y mapa del sitio.');

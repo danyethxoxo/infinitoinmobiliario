@@ -1,6 +1,23 @@
 {
-  "value": null,
-  "date": null,
-  "source": "https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?accion=consultarCuadro&idCuadro=CP150&locale=es&sector=26",
-  "status": "pending_verified_daily_value"
+  "source": "https://www.banxico.org.mx/tipcamb/llenarInflacionAction.do",
+  "date": "2026-12-28",
+  "value": 9.005926,
+  "rates": {
+    "2026-12-26": 8.99451,
+    "2026-12-27": 9.000216,
+    "2026-12-28": 9.005926,
+    "2026-12-29": 9.01164,
+    "2026-12-30": 9.017358,
+    "2026-12-31": 9.023079,
+    "2027-01-01": 9.028803,
+    "2027-01-02": 9.034531,
+    "2027-01-03": 9.040263,
+    "2027-01-04": 9.045999,
+    "2027-01-05": 9.051738,
+    "2027-01-06": 9.057481,
+    "2027-01-07": 9.063227,
+    "2027-01-08": 9.068977,
+    "2027-01-09": 9.074731,
+    "2027-01-10": 9.080489
+  }
 }

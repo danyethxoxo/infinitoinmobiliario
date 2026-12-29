@@ -1,0 +1,18 @@
+/* Accesos y contenido si el visitante desactiva JavaScript. */
+.menu-button,#finder,#brief,.chips,.spotlight,.filter-select,.workbench,.calc-actions,[data-print],.check-box output {display:none!important}
+.fallback {padding:24px 0;font-weight:540}
+.contact {grid-template-columns:1fr}
+[data-faq-panel][hidden],[data-flow][hidden] {display:block!important}
+[data-flow]:before {display:block;margin:16px 0;font-weight:600}
+[data-flow="0"]:before {content:"Compra"}
+[data-flow="1"]:before {content:"Venta"}
+[data-faq-panel] details:first-of-type {border-top:0}
+.home .top:not(.solid,.open) {background:#161617;color:white}
+@media(max-width:960px) {
+  .interior {padding-top:0}
+  .top {position:static}
+  .bar {height:auto;flex-wrap:wrap;padding-block:16px}
+  #site-nav {display:flex;position:static;width:100%;order:3;flex-wrap:wrap;box-shadow:none;padding:0;gap:0 15px}
+  #site-nav a {font-size:15px;border:0;padding-block:8px;min-height:42px}
+  .hero-inner,.search-hero .hero-inner {padding-block:64px;min-height:420px}
+}

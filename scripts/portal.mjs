@@ -1,41 +1,44 @@
-﻿import fs from 'node:fs';
+import {esc,photo,icon,whatsapp,link,closePage,chips} from './marca.mjs';
 import {posts,categories} from './articulos.mjs';
-const root='https://infinitoinmobiliario.com',wa='https://wa.me/525630720715',date='2026-12-28';
-const read=f=>fs.readFileSync(f,'utf8'),write=fs.writeFileSync;
-const files=[...read('sitemap.xml').matchAll(/<loc>https:\/\/infinitoinmobiliario.com\/(.*?)<\/loc>/g)].map(m=>m[1]||'index');
-const template=read('conoceme.html'),header=template.match(/<header>.*?<\/header>/s)[0].replace(' aria-current="page"','');
-const link=(url,t)=>'<a class="text-link" href="'+url+'">'+t+'</a>';
-function page(slug,title,desc,body,article=false){
-const url=root+'/'+slug;
-const schema={'@context':'https://schema.org','@type':article?'BlogPosting':'WebPage',headline:title,description:desc,url,inLanguage:'es-MX',...(article?{datePublished:date,author:{'@type':'Organization',name:'Infinito Inmobiliario'},image:root+'/assets/home-infinito.jpg'}:{})};
-write(slug+'.html','<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' | Infinito Inmobiliario</title><meta name="description" content="'+desc+'"><link rel="canonical" href="'+url+'"><meta property="og:url" content="'+url+'"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+desc+'"><meta property="og:type" content="'+(article?'article':'website')+'"><meta property="og:image" content="'+root+'/assets/home-infinito.jpg"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/motion.css"><link rel="stylesheet" href="/content.css"><script defer src="/site.js"></script><script type="application/ld+json">'+JSON.stringify(schema)+'</script></head><body class="interior">'+header+'<main class="shell journal">'+body+'</main><footer></footer></body></html>');
-files.push(slug)}
-const pics=['city','sale','visit','rental'];
-const cards=posts.map(([id,cat,title,desc,intro,...sections],i)=>{
-const time=Math.max(1,Math.ceil([intro,...sections].join(' ').split(/\s+/).length/160));
-const pic='/assets/editorial-'+pics[i%4]+'.webp';
-const related=['/zonas','/escrituracion','/escrituracion','/isr','/zonas','/comprar','/rentar','/vender','/hipoteca','/conoceme'][i];
-page(id,title,desc,'<article class="reading">'+link('/blog','Volver al blog')+'<p class="eyebrow">'+categories[cat]+' · <time datetime="'+date+'">28 de diciembre de 2026</time> · '+time+' min de lectura</p><h1>'+title+'</h1><p>'+intro+'</p><img class="wide" src="'+pic+'" alt="">'+sections.map(s=>{const [h,p]=s.split('|');return '<h2>'+h+'</h2><p>'+p+'</p>'}).join('')+([1,2].includes(i)?link('https://www.cdmx.gob.mx/public/InformacionTramite.xhtml?idTramite=637','Constancia de Jornada Notarial · CDMX'):i===3?link('https://wwwmat.sat.gob.mx/articulo/15199/articulo-93','SAT · Artículo 93'):i===8?link('https://portalmx.infonavit.org.mx/','Portal Infonavit'):'')+'<p>'+link(related,'Consultar recurso relacionado')+'</p><a class="button-light" href="'+wa+'?text='+encodeURIComponent('Hola, Almendra. Tengo una consulta sobre '+title)+'">¿Tienes dudas sobre tu propiedad? Escríbeme</a></article>',true);
-return '<a class="story" data-cat="'+cat+'" href="/'+id+'"><div><img loading="lazy" src="'+pic+'" alt=""></div><small>'+categories[cat]+' · '+time+' min</small><h2>'+title+'</h2><p>'+desc+'</p></a>'});
-page('blog','Blog inmobiliario de CDMX y Estado de México','Guías sobre trámites, colonias, hipotecas y venta de vivienda en CDMX y Edomex.','<p class="eyebrow">CDMX y Estado de México</p><h1>Blog inmobiliario</h1><div class="filters">'+['Todos',...categories].map((c,i)=>'<button data-filter="'+(i-1)+'" aria-pressed="'+(!i)+'">'+c+'</button>').join('')+'</div><div class="stories">'+cards.join('')+'</div>');
-const field=(name,label,value,min=0,max=1000000000,step='0.01')=>'<label>'+label+'<input type="number" required name="'+name+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></label>';
-const calc=(id,inputs)=>'<form class="diagnostic" id="'+id+'">'+field('price','Precio del inmueble (MXN)',3000000,1)+inputs+'<button class="action-button">Calcular</button><output aria-live="polite"></output></form>';
-page('hipoteca','Simulador de crédito hipotecario','Estima la mensualidad de capital e intereses a partir del precio, enganche, tasa fija y plazo.','<h1>Simulador hipotecario</h1><p>Calcula capital e intereses con pagos mensuales iguales. Los valores iniciales son ejemplos. No incluyen seguros, comisiones ni gastos de cierre.</p>'+calc('loan',field('initial','Enganche (MXN)',600000)+field('rate','Tasa anual fija (%)',10,0,100)+field('years','Plazo en años',20,1,40,1))+link('/credito-bancario-infonavit-cofinavit','Comparar tipos de crédito'));
-const costs='<section class="shell plan"><h2>Estima tus gastos en CDMX</h2><p>Usa un porcentaje de presupuesto o el de tu cotización. El 8% es un ejemplo editable. Para Jornada Notarial introduce solo el monto elegible y la reducción confirmados por tu notaría.</p>'+calc('closing',field('percent','Gastos estimados (%)',8,0,100)+'<label><span><input type="checkbox" name="benefit"> Aplicar Jornada Notarial</span></label><div hidden id="discount">'+field('base','Parte elegible de los gastos (MXN)',0,0.01)+field('cut','Reducción confirmada (%)',0,0.01,100)+'</div>')+link('/jornada-notarial-cdmx','Cómo consultar el beneficio')+'</section>';
-const search='<form id="finder"><label>Operación<select name="op"><option>Compra</option><option>Renta</option></select></label><label>Alcaldía o municipio<input required name="zone" maxlength="80" list="areas" placeholder="Ej. Naucalpan"></label><datalist id="areas">'+('Álvaro Obregón,Azcapotzalco,Benito Juárez,Coyoacán,Cuajimalpa,Cuauhtémoc,Gustavo A. Madero,Iztacalco,Iztapalapa,La Magdalena Contreras,Miguel Hidalgo,Milpa Alta,Tláhuac,Tlalpan,Venustiano Carranza,Xochimilco,Naucalpan,Huixquilucan,Tlalnepantla,Atizapán de Zaragoza,Metepec,Toluca').split(',').map(x=>'<option value="'+x+'"></option>').join('')+'</datalist>'+field('low','Desde (MXN)',0)+field('high','Hasta (MXN)','',1)+'<button class="action-button">Pedir opciones por WhatsApp ↗</button></form>';
-const trust='<section class="plan shell"><p class="eyebrow">CDMX y Estado de México</p><h2>¿Por qué trabajar conmigo?</h2><p>Desde la primera visita hasta la entrega de llaves, coordino contigo la revisión de documentos con especialistas legales, las dudas fiscales con tu contador y la preparación de la firma con la notaría.</p><h3>Tu operación en cinco pasos</h3><div class="filters"><button data-mode="0" aria-pressed="true">Compra</button><button data-mode="1" aria-pressed="false">Venta</button></div>'+[
-['Presupuesto|Revisamos enganche, crédito y gastos de cierre.','Búsqueda|Elegimos colonias y filtramos por traslados y presupuesto.','Visitas|Comparamos estado físico, cuotas y servicios.','Oferta|Acordamos precio y condiciones sujetos a revisión documental.','Firma y entrega|Coordinamos banco, notaría, inventario y llaves.'],
-['Opinión de valor|Revisamos comparables, estado y mejoras.','Expediente|Identificamos con la notaría documentos y posibles pendientes fiscales.','Difusión|Preparamos fotos y coordinamos visitas.','Negociación|Contrastamos ofertas, formas de pago y fechas.','Cierre|Coordinamos firma, confirmación del pago y entrega.']].map((steps,i)=>'<div data-flow="'+i+'" '+(i?'hidden':'')+'>'+steps.map((s,j)=>'<details name="flow'+i+'" '+(!j?'open':'')+'><summary>0'+(j+1)+'　'+s.split('|')[0]+'</summary><p>'+s.split('|')[1]+'</p></details>').join('')+'</div>').join('')+'</section>';
-const footer='<footer class="end"><div><strong>Almendra Núñez</strong><p>Asociada a</p><img width="132" alt="KW Premier" src="/assets/kw-premier-white.png"></div><div><strong>Explora</strong><a href="/comprar">Comprar</a><a href="/vender">Vender</a><a href="/rentar">Rentar</a><a href="/herramientas">Herramientas</a><a href="/blog">Blog</a></div><div><strong>Contacto</strong><a href="'+wa+'">WhatsApp · +52 56 3072 0715</a><a href="mailto:almendra.nunez@kwmexico.mx">almendra.nunez@kwmexico.mx</a><a href="/preguntas-frecuentes">Preguntas frecuentes</a><p>CDMX y Estado de México</p></div><a class="signature" href="/">Infinito Inmobiliario</a></footer>';
-for(const id of files){
-let h=read(id+'.html').replace(/<footer.*?<\/footer>/s,footer).replace('<a href="contacto.html"', '<a href="/contacto"').replace('<a href="/contacto"','<a href="/blog">Blog</a><a href="/contacto"').replace('</head>','<link rel="stylesheet" href="/portal.css?v=1"><script defer src="/portal.js?v=1"></script></head>').replaceAll('"areaServed":"Ciudad de México"','"areaServed":["Ciudad de México","Estado de México"]');
-if(id==='index')h=h.replace('href="/propiedades">Explorar propiedades','href="'+wa+'">WhatsApp directo').replace('<a class="down"',search+'<a class="down"').replace('<section class="shell local">',trust+'<section class="shell local">').replace('<section class="home-contact">','<section class="plan shell"><h2>Del blog</h2><div class="stories">'+cards.slice(0,3).join('')+'</div>'+link('/blog','Ver los diez artículos')+'</section><section class="home-contact">').replaceAll('locales comerciales en CDMX.','locales comerciales en CDMX y Estado de México.');
-if(id==='herramientas')h=h.replace('<a class="directory','<a href="/hipoteca" class="directory shell"><strong>Simulador hipotecario</strong><span>Calcula tu mensualidad</span><b>↗</b></a><a class="directory');
-if(id==='escrituracion')h=h.replace('</section>','</section>'+costs);
-if(id==='index'){
- h=h.replace('Bienes ra?ces en Ciudad de M?xico','Bienes ra?ces ? CDMX y Edomex');
- const questions=[...h.split('<h2>Antes de empezar</h2>')[1].split('</section>')[0].matchAll(/<summary>(.*?)<\/summary><p>(.*?)<\/p>/g)].map(([,name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}));
- h=h.replace('</head>','<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:questions})+'</script></head>');
+import {guides} from './contenido.mjs';
+export const published='2026-12-28';
+const pictures=['city','kitchen','agreement','visit','avenue','apartment','living','sale','budget','rental'];
+const related=[
+ ['zonas','Comparar colonias'],['escrituracion','Estimar gastos de escritura'],['escrituracion','Simular una reducción de Jornada Notarial'],
+ ['isr','Revisar mi caso de ISR'],['zonas','Explorar zonas'],['comprar','Planear una visita'],['rentar','Buscar vivienda en renta'],
+ ['vender','Preparar mi venta'],['hipoteca','Calcular mi mensualidad'],['conoceme','Conocer a Almendra']
+];
+export const stories=posts.map(([slug,cat,title,description,lead,...sections],i)=>({
+ slug,cat,title,description,lead,sections:sections.map(s=>s.split('|')),image:pictures[i],related:related[i],
+ time:Math.max(1,Math.ceil([lead,...sections].join(' ').split(/\s+/).length/160))
+}));
+export const readingList=guides.map((g,i)=>({...g,image:['avenue','agreement','budget','kitchen','city','visit'][i],lead:g.intro,description:g.intro,related:[['diagnostico','Iniciar diagnóstico'],['comprar','Preparar mi compra'],['hipoteca','Calcular mi mensualidad'],['rentar','Preparar mi renta'],['zonas','Explorar zonas'],['isr','Revisar mi caso de ISR']][i]}));
+export function storyCards(list,level=2){
+ return `<div class="stories">${list.map(({slug,cat,image,time,title,description},i)=>`<a class="story" ${time?`data-cat="${cat}"`:''} href="/${slug}"><div class="media">${photo(image)}</div>
+ <div class="story-copy"><small>${time?categories[cat]+' <span>· '+time+' min</span>':'Guía 0'+(i+1)}</small><h${level}>${title}</h${level}><p>${description}</p></div></a>`).join('')}</div>`;
 }
-write(id+'.html',h)}
-write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+files.map(f=>'<url><loc>'+root+'/'+(f==='index'?'':f)+'</loc></url>').join('\n')+'</urlset>');
+export function blog(guide=false){
+ return `<section class="shell library"><div class="title">${guide?`<a class="crumb" href="/herramientas">${icon('back')} Herramientas</a><h1>Guías inmobiliarias</h1><p class="lead">Seis lecturas para preparar una visita, comparar créditos y saber qué preguntar antes de firmar.</p>`:`<p class="eyebrow">CDMX y Estado de México</p><h1>Blog inmobiliario</h1><p class="lead">Ideas para elegir dónde vivir, planear tu compra y preparar una venta.</p>`}</div>
+ ${guide?'':chips(['Todos',...categories],'filter',[-1,0,1,2,3])+`<label class="filter-select"><select aria-label="Filtrar por categoría"><option value="-1">Todos los artículos</option>${categories.map((c,i)=>`<option value="${i}">${c}</option>`).join('')}</select>${icon('down')}</label>`}<p class="sr" id="filter-status" role="status"></p>
+ ${storyCards(guide?readingList:stories)}</section>${closePage()}`;
+}
+const jornada=['https://www.cdmx.gob.mx/public/InformacionTramite.xhtml?idTramite=637','Constancia de reducción · Gobierno de la CDMX'];
+const sources={
+ 'escriturar-casa-cdmx':jornada,'jornada-notarial-cdmx':jornada,
+ 'exencion-isr-venta-casa':['https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf#page=119','Ley del ISR, artículo 93 · Cámara de Diputados (PDF)'],
+ 'credito-bancario-infonavit-cofinavit':['https://portalmx.infonavit.org.mx/','Portal Infonavit']
+};
+export function reading(a){
+ const guide=a.slug.startsWith('guia-'),back=guide?'/guias':'/blog',source=a.source?[a.source,'Consulta oficial · Infonavit']:sources[a.slug];
+ return `<article class="shell reading">
+ <div class="read-head"><a class="crumb" href="${back}">${icon('back')}${guide?'Todas las guías':'Blog inmobiliario'}</a>
+ <p class="eyebrow">${guide?'Guía inmobiliaria':categories[a.cat]}</p>
+ <h1>${a.title}</h1><p class="lead">${a.lead}</p>
+ <div class="byline">Infinito Inmobiliario ${guide?'':` · <time datetime="${published}">28 de diciembre de 2026</time> · ${a.time} min de lectura`}</div></div>
+ ${photo(a.image,'wide',true)}
+ <div class="read-body">${a.sections.map(([q,p])=>`<section><h2>${q}</h2><p>${p}</p></section>`).join('')}
+ ${source?`<p class="source-note">Fuente · <a href="${esc(source[0])}">${source[1]}</a></p>`:''}
+ ${guide?'<p class="note">Contenido orientativo. Confirma los requisitos de tu operación con el especialista correspondiente.</p>':''}
+ <aside class="read-links">${link('/'+a.related[0],a.related[1])}${link(back,guide?'Ver las seis guías':'Más artículos')}</aside>
+ ${whatsapp('¿Tienes dudas sobre tu propiedad? Escríbeme','Tengo una consulta sobre «'+a.title+'».')}</div></article>`;
+}
