@@ -60,7 +60,7 @@ export function leadPage(){
  <a class="lead-profile" href="/conoceme">${portrait()}<span><strong>Almendra Nuñez</strong><small>Asesora inmobiliaria · KW Premier</small></span></a>
  <div class="direct-option"><p>¿Prefieres conversar ahora?</p>${whatsapp('WhatsApp directo','Me gustaría hablar contigo sobre una propiedad.')}</div>
  <div class="share-form"><button type="button" class="copy-form" hidden>${icon('copy')}<span>Copiar enlace</span></button>
- <a href="/assets/formulario-qr.png" download="Infinito-Inmobiliario-Formulario.png" aria-label="Descargar código QR del formulario">${icon('qr')}Descargar QR</a><span class="sr" role="status" id="copy-status"></span></div>
+ <a href="/assets/formulario-qr.png" download="Infinito-Inmobiliario-Formulario.png" aria-label="Descargar QR del formulario">${icon('qr')}Descargar QR</a><span class="sr" role="status" id="copy-status"></span></div>
  </div>
  <noscript><p class="fallback">Activa JavaScript para preparar tu solicitud o escribe a <a href="mailto:${email}">${email}</a>.</p></noscript>
  <form class="panel inquiry" id="prospect" data-whatsapp="https://wa.me/${phone}" method="dialog" novalidate aria-labelledby="inquiry-heading">
