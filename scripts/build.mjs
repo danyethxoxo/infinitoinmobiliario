@@ -23,7 +23,7 @@ const serviceRoutes=new Set(services.map(([id])=>id));
 const pages=new Map();
 const relatedGuides=['exencion-isr-venta-casa','escrituracion','hipoteca','guia-casa-heredada-hipoteca','isr','poner-en-renta','guia-renta-segura'];
 const guidePaths=JSON.stringify(Object.fromEntries(relatedGuides.map(k=>[k,pathFor(k,true)])));
-const version='20261230a';
+const version='20261230c';
 const site={'@type':'WebSite','@id':root+'/#sitio',url:root+'/',name:agent.name,inLanguage:'es-MX'};
 const titles={
  index:'Bienes raíces en CDMX y Edomex',
@@ -138,7 +138,7 @@ ${markup.replace('<!--idioma-->',languageSwitch(en,other))}
 }
 page('index','Bienes raíces en CDMX y Estado de México','Almendra Nuñez te acompaña a comprar, vender o rentar casas, departamentos y locales comerciales en Ciudad de México y Estado de México.',home(),{theme:'home',questions:homeFAQ});
 page('conoceme','Almendra Nuñez, asesora inmobiliaria en CDMX','Conoce cómo trabaja Almendra Nuñez con el respaldo de KW Premier en la compra, venta y renta de inmuebles.',about());
-page('propiedades','Casas, departamentos y locales en CDMX y Edomex','Pide a Almendra Nuñez opciones de compra o renta por alcaldía y presupuesto, o consulta el precio de venta de tu casa, departamento o local.',properties(),{theme:'home',image:'budget'});
+page('propiedades','Casas, departamentos y locales en CDMX y Edomex','Explora casas, departamentos y locales en venta o renta en CDMX y Edomex. Filtra el mapa por zona, tipo de inmueble, recámaras y baños con Almendra Nuñez.',properties(),{theme:'home',image:'budget'});
 page('necesitas','Asesoría para comprar, vender y rentar en CDMX','Prepara una venta, elige vivienda o encuentra un local con asesoría para cada etapa.',serviceIndex(),{image:'rental'});
 services.forEach((row,i)=>page(row[0],row[2],row[3],service(row,i),{image:['visit','rental','agreement','shop','kitchen'][i],section:'necesitas'}));
 page('zonas','Colonias de CDMX y municipios del Edomex','Compara tiempos de traslado, servicios y ubicación de colonias y municipios metropolitanos.',locations(),{section:'propiedades',image:'city'});

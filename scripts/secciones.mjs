@@ -21,7 +21,7 @@ export function hub(){
  <input type="range" min="500000" max="15000000" step="50000" value="3000000" id="quick" aria-label="Precio del inmueble en pesos">
  <a href="/hipoteca" class="pill" data-carry="quick">Personalizar crédito ${icon('arrow')}</a></div>
  <div class="preview">${photo('budget','',true)}<div class="glass"><span>Mensualidad estimada</span><strong id="quick-result" aria-live="polite"></strong><small>20% de enganche · 10% anual · 20 años</small><small>Ejemplo en MXN sin seguros ni comisiones.</small></div></div></div>
- ${heading('Calculadoras y guías','Elige una herramienta.')}${toolCards()}</section>${closePage('Quiero resolver una duda sobre las herramientas.')}`;
+ ${heading('Calculadoras y guías','Elige una herramienta.')}${toolCards()}</section>${closePage('herramientas')}`;
 }
 function title(name,copy){
  return `<div class="tool-head"><a class="crumb" href="/herramientas">${icon('back')} Herramientas</a><h1>${name}</h1><p class="lead">${copy}</p></div>`;
@@ -97,7 +97,7 @@ export function calculator(loan){
  ['¿Cómo se calcula el descuento?','Multiplica únicamente los gastos elegibles por la reducción confirmada. Por ejemplo, 20% de $50,000 de conceptos elegibles equivale a un ahorro de $10,000.'],
  ['¿Cómo comparo cotizaciones?','Usa la misma propiedad y fecha. Verifica que ambas cotizaciones incluyan los mismos conceptos y revisa las condiciones de cada beneficio.']
  ]).map(([q,a])=>disclosure(q,'<p>'+a+'</p>')).join('')}</div></section>
- ${toolNav(id)}${closePage('Tengo una pregunta sobre '+(loan?'mi crédito hipotecario.':'los gastos de escrituración.'))}`;
+ ${toolNav(id)}${closePage(id)}`;
 }
 
 const yesNo=(key,label)=>`<fieldset class="binary"><legend>${label}</legend>${['Sí','No'].map((t,i)=>`<label><input type="radio" name="${key}" value="${i?'no':'yes'}" required><span>${t}</span></label>`).join('')}</fieldset>`;
@@ -130,5 +130,5 @@ export function orientation(isr){
  ${isr?`<section class="shell block split"><div>${heading('Para vendedores','Antes de acudir a la notaría.')}${link('/exencion-isr-venta-casa','Guía de ISR')}</div><div>
  ${disclosure('¿Qué significa el límite en UDIS?','<p>La referencia de 700,000 UDIS cambia de valor en pesos. Usamos el valor de Banco de México para la fecha indicada cuando está disponible. Para otras fechas puedes ingresar el dato oficial. Confirma la fecha y las condiciones con el fedatario.</p><a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf#page=119">Cámara de Diputados · Artículo 93 de la Ley del ISR (PDF)</a>')}
  ${disclosure('¿Qué pasa si la venta causa ISR?','<p>El notario revisa el costo de adquisición actualizado y las deducciones que procedan, como mejoras comprobables, gastos notariales y comisiones. Lleva las escrituras y facturas disponibles.</p><p>Consulta los <a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf#page=149">artículos 120 y 121 de la Ley del ISR (PDF)</a>.</p>')}
- </div></section>`:''}${toolNav(slug)}${closePage(isr?'Quiero revisar mi caso antes de vender.':'Me gustaría revisar mi proyecto inmobiliario.')}`;
+ </div></section>`:''}${toolNav(slug)}${closePage(slug)}`;
 }

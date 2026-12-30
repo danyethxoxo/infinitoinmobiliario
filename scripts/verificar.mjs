@@ -4,6 +4,8 @@ import {readFileSync,existsSync} from 'node:fs';
 import {root,phone} from './marca.mjs';
 import {pathFor,routesEN} from './rutas.mjs';
 import {regions} from './municipios.mjs';
+import {bounds} from './encuadres.mjs';
+import {maps,boundaries} from './listados.mjs';
 import {google,owner,office} from './config.mjs';
 
 const read = file => readFileSync(file,'utf8');
@@ -26,6 +28,14 @@ const articles = {'es-MX':0,en:0};
 assert.equal(pages.size,Object.keys(routesEN).length*2,'Páginas en ambos idiomas');
 assert.deepEqual(regions.map(region=>region.length),[16,125]);
 const places=regions.flat();
+assert.deepEqual(Object.keys(bounds).sort(),places.map(([code])=>code).sort(),'Cobertura del mapa');
+for (const [code,[n,e,s,w]] of Object.entries(bounds)) {
+  assert(n>s && e>w && n<21 && s>18 && w>-101 && e< -98, 'Encuadre fuera del área esperada '+code);
+}
+for (const [code,area] of Object.entries(boundaries)) {
+  assert(bounds[code] && /^[a-zA-Z0-9-]+-MEX\/\d+$/.test(area),'Ruta de KW para '+code);
+}
+assert.equal(new Set(Object.values(boundaries)).size,Object.keys(boundaries).length,'Identificadores de KW únicos');
 assert.equal(new Set(places.map(([id])=>id)).size,141,'Claves de INEGI únicas');
 assert.equal(new Set(places.map(([,name])=>name)).size,141,'Nombres únicos en el selector');
 for (const id of Object.keys(routesEN)) {
@@ -58,7 +68,10 @@ for(const path of paths) {
     if(ref.startsWith('#'))check(ids.includes(ref.slice(1)),'Ancla '+ref);
     const url=new URL(ref,root+path);
     check(url.protocol!=='http:','Contenido HTTP');
-    if(url.hostname==='wa.me')check(url.pathname==='/'+phone,'Número de WhatsApp');
+    if(url.hostname==='wa.me') {
+      check(url.pathname==='/'+phone,'Número de WhatsApp');
+      check(url.searchParams.get('text')?.startsWith(en?'Hi, Almendra! ':'¡Hola, Almendra! '),'Saludo del borrador de WhatsApp');
+    }
     if(url.origin!==root) continue;
     if(url.pathname.includes('.')) {
       check(!url.pathname.endsWith('.html'),'URL pública sin extensión');
@@ -91,6 +104,17 @@ for(const path of paths) {
   check(!/<script[^>]*src="https?:/.test(html),'Scripts externos sin consentimiento');
   check(html.includes('data-ga="'+google.measurementId+'"'),'Configuración de Analytics');
   check(html.includes('google-site-verification')===!!(path==='/'&&google.siteVerification),'Verificación de Google');
+  const mapLinks=[...html.matchAll(/<a\b[^>]* href="(https:\/\/almendranunez\.kw\.com\/search\/[^"]+)"[^>]*>/g)];
+  const expected=['index','propiedades'].includes(id)?[maps.sale,maps.rent]:
+    id==='comprar'?[maps.sale]:id==='rentar'?[maps.rent]:id==='zonas'?[maps.tlalpan]:[];
+  assert.deepEqual(mapLinks.map(([,url])=>url.replaceAll('&amp;','&')),expected,path+' · mapas de Almendra');
+  for (const [tag] of mapLinks) check(tag.includes('target="_blank" rel="noopener noreferrer"'),'Pestaña independiente de KW');
+  if(['index','propiedades'].includes(id)) {
+    check(['listados','kw-area','kw-type','kw-beds','kw-baths','kw-reset'].every(k=>ids.includes(k)),'Filtros del mapa');
+    const areas=[...html.matchAll(/id="place-(\d{5})"[^>]* data-viewport="([^"]+)"(?: data-boundary="([^"]+)")?/g)];
+    assert.deepEqual(areas.map(m=>m.slice(1)),places.map(([code])=>[code,String(bounds[code]),boundaries[code]]),path+' · filtros por zona');
+  }
+  if(id==='poner-en-renta')check(html.includes(en?'/en/inquiry?operation=rent-out':'/formulario?operacion=poner-en-renta'),'Formulario para arrendadores');
   if(id==='formulario')check(html.includes('href="/assets/'+(en?'inquiry':'formulario')+'-qr.png"'),'QR del formulario');
   if(['index','propiedades','formulario'].includes(id)) {
     check(html.includes('data-whatsapp="https://wa.me/'+phone+'"'),'Destino de la consulta');
@@ -101,7 +125,15 @@ for(const path of paths) {
     check(html.includes('id="currency-sign" aria-hidden="true">$</span>'),'Símbolo inicial');
     assert.deepEqual([...html.matchAll(/data-currency="([^"]+)"/g)].map(m=>m[1]),['MXN','USD','EUR'],path+' · monedas');
     assert.deepEqual([...html.matchAll(/id="place-(\d{5})" role="option" data-place="([^"]+)"/g)].map(m=>m.slice(1)),places,path+' · cobertura de zonas');
-    for(const op of ['comprar','rentar','vender'])check(html.includes('data-mode-key="'+op+'"'),op);
+    const search=html.match(/<input id="zone-search"[^>]*>/)?.[0];
+    check(search?.includes('type="search"')&&search.includes('aria-controls="zones"')&&!search.includes('name='),'Búsqueda de zonas independiente');
+    check(html.includes('id="clear-zone-search"')&&html.includes('id="zone-status"'),'Borrado y resultados de búsqueda');
+    const operations=[...html.matchAll(/data-mode-key="([^"]+)" data-mode-en="([^"]+)"/g)].map(m=>m.slice(1));
+    assert.deepEqual(operations,[['comprar','buy'],['rentar','rent'],['vender','sell'],['poner-en-renta','rent-out']],path+' · operaciones');
+    const labels=[...html.matchAll(/<div class="mode-choice"[^>]*>.*?<strong>([^<]+)<\/strong><small>([^<]+)<\/small>/g)].map(m=>m.slice(1));
+    const home=en?'Find my next home':'Encontrar mi próximo hogar';
+    check(labels.length===4&&labels[0][1]===home&&labels[1][1]===home,'Compra y renta de vivienda');
+    check(labels[2][0]===(en?'Sell my property':'Vender mi propiedad')&&labels[3][0]===(en?'Rent out my property':'Poner en renta mi propiedad'),'Opciones para propietarios');
   }
 }
 assert.deepEqual(articles,{'es-MX':10,en:10});

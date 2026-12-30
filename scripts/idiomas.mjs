@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import {esc,root} from './marca.mjs';
 import {pathFor} from './rutas.mjs';
+import {operationsEN} from './consultas.mjs';
 import {regions} from './municipios.mjs';
 import {owner} from './config.mjs';
 
@@ -47,8 +48,10 @@ function englishLink(value) {
   if (value==='/assets/formulario-qr.png') return '/assets/inquiry-qr.png';
   if (!value.startsWith('/') || value.startsWith('/assets/')) return value;
   const [,id,suffix] = value.match(/^\/([^?#]*)(.*)$/);
-  return pathFor(id||'index',true)+suffix.replace(/^\?operacion=(comprar|rentar|vender)$/,(_,op)=>
-    '?operation='+({comprar:'buy',rentar:'rent',vender:'sell'})[op]);
+  return pathFor(id||'index',true)+suffix.replace(/^\?operacion=([\w-]+)$/,(_,op)=>{
+    if (!Object.hasOwn(operationsEN,op)) throw Error('Operación sin traducción '+op);
+    return '?operation='+operationsEN[op];
+  });
 }
 
 // Las plantillas son nuestras. Se traducen nodos y atributos de texto completos,

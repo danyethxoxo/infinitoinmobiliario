@@ -20,7 +20,7 @@ export function storyCards(list,level=2){
 export function blog(guide=false){
  return `<section class="shell library"><div class="title">${guide?`<a class="crumb" href="/herramientas">${icon('back')} Herramientas</a><h1>Guías inmobiliarias</h1><p class="lead">Seis lecturas para preparar una visita, comparar créditos y saber qué preguntar antes de firmar.</p>`:`<p class="eyebrow">CDMX y Estado de México</p><h1>Blog inmobiliario</h1><p class="lead">Ideas para elegir dónde vivir, planear tu compra y preparar una venta.</p>`}</div>
  ${guide?'':chips(['Todos',...categories],'filter',[-1,0,1,2,3])+`<label class="filter-select"><select aria-label="Filtrar por categoría"><option value="-1">Todos los artículos</option>${categories.map((c,i)=>`<option value="${i}">${c}</option>`).join('')}</select>${icon('down')}</label>`}<p class="sr" id="filter-status" role="status"></p>
- ${storyCards(guide?readingList:stories)}</section>${closePage()}`;
+ ${storyCards(guide?readingList:stories)}</section>${closePage(guide?'guias':'blog')}`;
 }
 const jornada=['https://www.cdmx.gob.mx/public/InformacionTramite.xhtml?idTramite=637','Constancia de reducción · Gobierno de la CDMX'];
 const sources={
@@ -40,5 +40,5 @@ export function reading(a){
  ${source?`<p class="source-note">Fuente · <a href="${esc(source[0])}">${source[1]}</a></p>`:''}
  ${guide?'<p class="note">Contenido orientativo. Confirma los requisitos de tu operación con el especialista correspondiente.</p>':''}
  <aside class="read-links">${link('/'+a.related[0],a.related[1])}${link(back,guide?'Ver las seis guías':'Más artículos')}</aside>
- ${whatsapp('¿Tienes dudas sobre tu propiedad? Escríbeme','Tengo una consulta sobre «'+a.title+'».')}</div></article>`;
+ ${whatsapp('¿Tienes dudas sobre tu propiedad? Escríbeme',a.slug)}</div></article>`;
 }

@@ -254,19 +254,36 @@
     const draft = one('textarea',dialog);
     one('[data-share]').addEventListener('click', () => {
       if (!update()) return;
-      const intro = loan ? say('mi crédito hipotecario','my mortgage') : say('los gastos de escrituración en CDMX','closing costs in Mexico City');
-      const parts = [say('Hola, Almendra. Me gustaría revisar ','Hi, Almendra. I’d like to discuss ') + intro + '.', '',
-        say('Precio del inmueble de ','Property price of ') + money(numeric(f.price)) + ' MXN.'];
+      const price = money(numeric(f.price)) + ' MXN';
+      const estimate = one('[data-val=payment]').textContent + ' MXN';
+      const greeting = say('¡Hola, Almendra! ','Hi, Almendra! ');
+      const parts = [];
       if (loan) {
         const years = numeric(f.years);
-        parts.push(say('Enganche de ','Down payment of ') + money(numeric(f.initial)) + say(', tasa anual del ',', annual interest rate of ') + decimal.format(numeric(f.rate)) +
-          say('% y plazo de ','% and a term of ') + years + (years === 1 ? say(' año.',' year.') : say(' años.',' years.')));
+        const term = years + (years === 1 ? say(' año',' year') : say(' años',' years'));
+        const down = money(numeric(f.initial)) + ' MXN';
+        const rate = decimal.format(numeric(f.rate)) + '%';
+        parts.push(greeting + say('Estoy pensando en comprar una propiedad de ' + price + '.','I’m looking at a property priced at ' + price + '.'));
+        parts.push(say(
+          'En tu simulador probé con un enganche de ' + down + ', una tasa anual del ' + rate + ' y un plazo de ' + term + '. Me salió una mensualidad de ' + estimate + '.',
+          'I tried your calculator with ' + down + ' down, an annual rate of ' + rate + ' and a term of ' + term + '. The estimated monthly payment came to ' + estimate + '.'));
+        parts.push(say('¿Me ayudas a ver si este crédito me conviene? ¡Gracias!','Could you help me decide if this mortgage would be a good fit? Thanks!'));
       } else {
-        parts.push(say('Gastos del ','Closing costs of ') + decimal.format(numeric(f.percent)) + say('% sobre el precio.','% of the purchase price.'));
-        if (f.benefit.checked) parts.push(say('Reducción del ','Discount of ') + decimal.format(numeric(f.cut)) + say('% sobre ','% on ') + money(numeric(f.base)) + '.');
+        const percent = decimal.format(numeric(f.percent)) + '%';
+        parts.push(greeting + say('Quiero saber cuánto apartar para escriturar en CDMX.','I’m trying to work out how much to set aside for closing costs in Mexico City.'));
+        let details = say('En tu calculadora puse un precio de ' + price + ' y calculé los gastos con el ' + percent + ' de ese monto.',
+          'I tried your calculator with a purchase price of ' + price + ' and closing costs of ' + percent + '.');
+        if (f.benefit.checked) {
+          const cut = decimal.format(numeric(f.cut)) + '%';
+          const base = money(numeric(f.base)) + ' MXN';
+          details += say(' También probé con un descuento de Jornada Notarial del ' + cut + ' sobre ' + base + '.',
+            ' I also tried a Jornada Notarial discount of ' + cut + ' on ' + base + '.');
+        }
+        parts.push(details);
+        parts.push(say('Me dio un estimado de ' + estimate + '. ¿Me ayudas a revisar si voy bien? ¡Gracias!',
+          'The estimate came to ' + estimate + '. Could you help me check if that sounds right? Thanks!'));
       }
-      parts.push((loan ? say('Mensualidad estimada de ','Estimated monthly payment of ') : say('Gastos estimados de ','Estimated closing costs of ')) + one('[data-val=payment]').textContent + ' MXN.');
-      draft.value = parts.join('\n');
+      draft.value = parts.join('\n\n');
       draft.setCustomValidity('');
       dialog.showModal();
       draft.setSelectionRange(0,0);
