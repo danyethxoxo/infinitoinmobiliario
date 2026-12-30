@@ -122,7 +122,7 @@ h1+.lead,h2+.lead {margin-top:20px}
 .hero picture,.hero picture img,.hero:before,.tile>img,.tile:before,.pane>img,.pane:before {position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .hero:before {content:"";z-index:-1;background:linear-gradient(180deg,#07080b96,transparent 31%,transparent 66%,#06060958),linear-gradient(90deg,#0304069c 0%,#05060a57 48%,#0606090c 84%)}
 .hero picture img {object-position:center 55%}
-.hero-inner {min-height:clamp(680px,91svh,940px);display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(var(--bar) + clamp(62px,9.5svh,120px));padding-bottom:clamp(40px,7svh,76px);gap:62px}
+.hero-inner {min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(var(--bar) + clamp(62px,9.5svh,120px));padding-bottom:clamp(40px,7svh,76px);gap:62px}
 .hero-type {margin-block:auto;text-shadow:0 2px 12px #0002}
 .hero-type .eyebrow {display:flex;align-items:center;color:white;font-weight:510;gap:8px;margin:0 0 21px;font-size:16px;letter-spacing:0}
 .hero-type .eyebrow svg {width:18px}
@@ -215,7 +215,7 @@ details[open] summary>.ico {color:var(--red);transform:rotate(45deg)}
   .top.open #site-nav {display:grid;gap:0}
   #site-nav a {font-size:21px;letter-spacing:-.034em;padding:15px 0;min-height:54px;border-top:1px solid var(--line)}
   #site-nav a:after {display:none}
-  .hero-inner {padding-top:calc(var(--bar) + 60px);padding-bottom:40px;min-height:clamp(650px,88svh,865px);gap:54px}
+  .hero-inner {padding-top:calc(var(--bar) + 60px);padding-bottom:40px;gap:54px}
   .hero-type h1 {font-size:6.9vw}
   .tile-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
   .tile {aspect-ratio:1.18;min-height:220px}
@@ -243,7 +243,8 @@ details[open] summary>.ico {color:var(--red);transform:rotate(45deg)}
   .heading,.outro {display:grid;justify-items:start;gap:12px}
   .heading .text-link {margin:0}
   .eyebrow {margin-bottom:10px;font-size:14px}
-  .hero-inner,.search-hero .hero-inner {min-height:clamp(620px,96svh,860px);padding-top:calc(var(--bar) + 46px);padding-bottom:28px;gap:40px}
+  .hero-inner {padding-top:calc(var(--bar) + 46px);padding-bottom:28px;gap:40px}
+  .search-hero .hero-inner {min-height:clamp(620px,96svh,860px)}
   .hero-type h1 {font-size:clamp(47px,11.8vw,70px);letter-spacing:-.06em}
   .hero-type .eyebrow {font-size:14px;gap:6px;margin-bottom:18px}
   .hero-type .eyebrow svg {width:16px}

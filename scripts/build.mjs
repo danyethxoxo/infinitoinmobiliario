@@ -23,7 +23,7 @@ const serviceRoutes=new Set(services.map(([id])=>id));
 const pages=new Map();
 const relatedGuides=['exencion-isr-venta-casa','escrituracion','hipoteca','guia-casa-heredada-hipoteca','isr','poner-en-renta','guia-renta-segura'];
 const guidePaths=JSON.stringify(Object.fromEntries(relatedGuides.map(k=>[k,pathFor(k,true)])));
-const version='20261229d';
+const version='20261230a';
 const site={'@type':'WebSite','@id':root+'/#sitio',url:root+'/',name:agent.name,inLanguage:'es-MX'};
 const titles={
  index:'Bienes raíces en CDMX y Edomex',
