@@ -16,7 +16,7 @@ El idioma predeterminado es español de México. La versión inglesa se sirve de
 
 - En `scripts/rutas.mjs` registra la ruta inglesa de cada nueva página. Usa el identificador español para identificarla en ambos idiomas.
 - Si cambia una plantilla, `node scripts/build.mjs --mensajes` muestra las traducciones que faltan sin escribir páginas. Actualiza `scripts/en.json` con los textos completos. La compilación valida las entradas que faltan o dejaron de usarse.
-- Traduce también los estados interactivos en `site.js`, `consultas.js`, `privacy.js` y `tools.js`. Verifica el texto de los borradores con las cuatro operaciones. Los mensajes de enlaces fijos se editan en `scripts/mensajes.mjs`.
+- Traduce también los estados interactivos en `site.js`, `consultas.js`, `busqueda.js`, `privacy.js` y `tools.js`. Verifica el texto de los borradores con las cuatro operaciones. Los mensajes de enlaces fijos se editan en `scripts/mensajes.mjs`.
 - `scripts/municipios.mjs` incluye nombres y claves de las [16 alcaldías de CDMX](https://gaia.inegi.org.mx/wscatgeo/v2/mgem/09) y los [125 municipios del Estado de México](https://gaia.inegi.org.mx/wscatgeo/v2/mgem/15) del INEGI. Los nombres se ordenan localmente y se pueden buscar sin acentos. El catálogo se actualiza manualmente.
 
 ## Contacto y datos
@@ -25,15 +25,26 @@ El botón de WhatsApp apunta al **+52 56 3072 0715**. En la portada y en `/propi
 
 El sitio no recibe solicitudes en un servidor propio. Las simulaciones se hacen en el navegador. Al elegir el enlace para continuar con otra herramienta, el precio pasa por `sessionStorage` en la misma pestaña. Solo se utiliza una vez y caduca para la lectura a los dos minutos. Los formularios no envían mensajes automáticamente.
 
-### Mapas de propiedades
+### Buscador y mapas de propiedades
 
-La portada y [Propiedades](https://infinitoinmobiliario.com/propiedades#listados) enlazan a los mapas de venta y renta de Almendra en Keller Williams. Sin JavaScript funcionan los dos enlaces originales. Las imágenes son ilustrativas. Las fichas, los precios y la disponibilidad se consultan en KW. No se importa inventario ni se publican testimonios.
+En la portada y en [Propiedades](https://infinitoinmobiliario.com/propiedades), «Buscar propiedades» busca por operación, zona, presupuesto máximo, tipo de vivienda, recámaras y baños. Si hay inventario vigente, se muestran las coincidencias en el sitio. Si el inventario está vacío, se abre la búsqueda de Almendra en KW en otra pestaña. El resumen queda en la página con opciones para editar los filtros, volver a abrir el mapa y pedir alternativas por WhatsApp. Una colonia de texto libre se usa en las fichas locales y el borrador. Para abrir el mapa se necesita elegir la alcaldía o el municipio correspondiente.
+
+Las opciones de propietario abren un borrador editable. El consentimiento para el mensaje se pide al contactar. Por separado, se pueden pegar enlaces individuales de KW para preguntar por cada inmueble. Se quitan los parámetros y fragmentos de los enlaces. La lista solo vive en la página abierta. Sin JavaScript se conservan los dos enlaces originales a los mapas, con imágenes ilustrativas.
 
 - Edita los enlaces en `scripts/listados.mjs`. El acceso de Tlalpan en `/zonas` usa la búsqueda de la localidad compartida por Almendra. El selector de alcaldías usa el límite municipal de Tlalpan que distingue KW.
-- La lista de zonas es común al buscador y al mapa. Una zona elegida en el buscador se refleja en los mapas. Los cambios hechos en los mapas no alteran el borrador de WhatsApp. Solo al abrir un enlace se comunican a KW el encuadre y los filtros de ubicación, tipo, recámaras y baños. El presupuesto se ajusta directamente en KW.
+- Solo al abrir una búsqueda externa se comunican a KW el encuadre y los filtros elegidos. «Buscar propiedades» pasa el tope de precio en MXN. Los importes en USD o EUR se conservan para el mensaje y el filtro local en la misma moneda. Los accesos directos a los mapas generales usan la zona y los filtros de características, sin importe.
 - En `boundaries` solo se registran identificadores elegidos como municipios o alcaldías en el portal público de KW y revisados geográficamente. Para ampliar la cobertura, verifica la categoría, el contorno y la ubicación al abrir el enlace de nuevo. Un nombre puede corresponder a varios estados. Mantén intactos los segmentos que devuelve KW.
 - `scripts/encuadres.mjs` contiene los extremos norte, este, sur y oeste por `cvegeo` del Marco Geoestadístico del INEGI de diciembre de 2025. Para actualizarlos usa los polígonos de [Ciudad de México](https://gaia.inegi.org.mx/wscatgeo/v2/geo/mgem/09) y [Estado de México](https://gaia.inegi.org.mx/wscatgeo/v2/geo/mgem/15). Usa los máximos de latitud y longitud redondeados hacia arriba y los mínimos hacia abajo a cinco decimales. Sin identificador confirmado se muestra el encuadre con una advertencia de resultados cercanos.
 - Comprueba en ambos idiomas que «Limpiar filtros» recupere los enlaces originales y que KW conserve los filtros al volver a abrirlos. Enlaces de ejemplo para [venta en Tlalpan](https://infinitoinmobiliario.com/zonas#zonas) y [mapas en inglés](https://infinitoinmobiliario.com/en/properties#listados).
+
+### Fichas autorizadas
+
+`propiedades.json` empieza con una lista vacía. Usa exclusivamente datos, fotos y derechos de publicación confirmados por Almendra. El repositorio de publicación es público. Mantén fuera los archivos de trabajo, los datos de clientes, el domicilio exacto y los expedientes. Las búsquedas externas se enlazan conforme a los [términos de KW](https://legal.kw.com/termsofuse).
+
+1. Para convertir la plantilla, guarda la hoja Propiedades como texto Unicode tabulado fuera del repositorio. Conserva los 13 encabezados y los formatos mexicanos de números y fechas (`AAAA-MM-DD`). Ejecuta `node scripts/importar.mjs ../entrada.txt ../revision.json`. El comando comprueba los campos y crea un archivo nuevo para revisión. Se detiene si está vacío, si la salida ya existe o si detecta datos incompatibles.
+2. Revisa los resultados y combina únicamente las fichas aprobadas con `propiedades.json`. `id` es la referencia única. `operacion` corresponde a la intención del visitante (`comprar` para venta y `rentar` para renta). `tipo` admite `HOUSE` y `APARTMENT`. `zona` es la clave INEGI de cinco dígitos. Incluye `colonia`, `precio` de venta o renta mensual, `moneda` (MXN, USD o EUR), `recamaras`, `banos` y `vigencia`.
+3. Son opcionales `metros`, `enlace` a una ficha individual de KW y `imagen`. Para las fotos, coloca primero el archivo autorizado en `assets/fichas/` con nombre simple y extensión webp, jpg, avif o png. La celda Foto solo requiere el nombre del archivo. El importador antepone `/assets/fichas/`.
+4. Regenera y verifica como en Mantenimiento. Comprueba las coincidencias, la acción «Me interesa» y una búsqueda sin resultados en ambos idiomas. Las fichas se muestran hasta el final del día indicado en horario de CDMX. El navegador revisa la vigencia al buscar. Retira los registros y fotos caducados de los archivos públicos al actualizar. Los cambios de disponibilidad se gestionan manualmente.
 
 ## Formulario y privacidad
 

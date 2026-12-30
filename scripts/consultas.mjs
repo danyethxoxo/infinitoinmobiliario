@@ -34,7 +34,7 @@ function controls(withMap=false){
  </div></div>
  <div class="query-part zone-part">
  <label class="query-label" for="zone" id="zone-title">¿Dónde quieres comprar?</label>
- <div class="query-control">${icon('pin')}<input id="zone" name="zone" type="text" maxlength="80" required placeholder="Alcaldía o municipio" autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="zones" aria-autocomplete="list" aria-describedby="zone-note">
+ <div class="query-control">${icon('pin')}<input id="zone" name="zone" type="text" maxlength="80"${withMap?'':' required'} placeholder="Alcaldía o municipio" autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="zones" aria-autocomplete="list" aria-describedby="zone-note">
  <button class="zone-toggle" type="button" tabindex="-1" aria-label="Ver zonas" aria-controls="zone-menu" aria-expanded="false">${icon('down')}</button></div>
  <div hidden class="option-panel place-panel" id="zone-menu">
  <div class="zone-search">${icon('search')}
@@ -47,7 +47,7 @@ function controls(withMap=false){
  <button type="button" data-scope="1" aria-pressed="false">Edomex</button>
  </div>
  <span class="sr" id="zone-status" role="status" aria-atomic="true"></span>
- <div class="zone-results">
+ <div class="zone-results" tabindex="0" role="region" aria-label="Resultados de zonas">
  <p id="no-zone" hidden>Sin coincidencias. Prueba otro nombre o cambia el filtro.</p>
  <div id="zones" role="listbox" aria-labelledby="zone-title">
  ${withMap?'<div hidden role="option" id="zone-default" aria-selected="false">Mapa inicial</div>':''}
@@ -56,24 +56,27 @@ function controls(withMap=false){
  </div></div></div><span id="zone-note" class="sr">Busca entre 16 alcaldías y 125 municipios. También puedes escribir tu colonia.</span></div>
  <div class="query-part amount-part">
  <label class="query-label" for="high" id="price-title">Presupuesto máximo</label>
- <div class="query-control"><span id="currency-sign" aria-hidden="true">$</span><input id="high" name="high" data-pesos inputmode="decimal" autocomplete="off" maxlength="17" required aria-describedby="money-unit">
+ <div class="query-control"><span id="currency-sign" aria-hidden="true">$</span><input id="high" name="high" data-pesos inputmode="decimal" autocomplete="off" maxlength="17"${withMap?'':' required'} aria-describedby="money-unit">
  <button type="button" id="currency-choice" role="combobox" aria-haspopup="listbox" aria-label="Moneda" aria-controls="currencies" aria-expanded="false"><span id="money-unit">MXN</span>${icon('down')}</button></div>
  <input name="currency" type="hidden" value="MXN">
  <div id="currencies" role="listbox" aria-label="Moneda del importe" hidden class="option-panel">
  ${[['MXN','Peso mexicano','$'],['USD','Dólar estadounidense','$'],['EUR','Euro','€']].map(([code,name,sign])=>`<div role="option" id="unit-${code}" data-currency="${code}" data-symbol="${sign}" aria-selected="${code==='MXN'}"><strong>${code}</strong><span>${name}</span>${icon('check')}</div>`).join('')}
  </div>
  </div></div>
- <p id="pricing-tip" hidden>¿Aún no lo sabes? Puedes dejarlo en blanco. Juntos comparamos propiedades de tu zona para definir el precio de salida.</p>`;
+ ${withMap?'':'<p id="pricing-tip" hidden>¿Aún no lo sabes? Puedes dejarlo en blanco. Juntos comparamos propiedades de tu zona para definir el precio de salida.</p>'}`;
 }
 export function finder(){
- return `<form id="finder" class="inquiry" data-whatsapp="https://wa.me/${phone}" method="dialog" novalidate aria-label="Pedir asesoría por WhatsApp">
+ return `<form id="finder" class="inquiry" data-whatsapp="https://wa.me/${phone}" method="dialog" novalidate aria-label="Buscar propiedades o pedir asesoría">
  ${controls(true)}
- <label class="approval query-consent"><input type="checkbox" required class="consent-check"><span>Autorizo a Almendra Nuñez a usar mi zona y el importe que indique para atender mi consulta por WhatsApp. ${privacyLink}</span></label>
- <button class="pill query-submit" disabled type="submit">${icon('wa')}<span>Pedir opciones</span></button>
+ <div class="finder-foot">
+   <div class="finder-options"><button id="extra-filters" type="button" aria-haspopup="dialog" aria-controls="filter-dialog">${icon('sliders')}<span>Más filtros</span></button>
+   <span id="search-hint">Se abre KW con tu zona y presupuesto en MXN.</span></div>
+   <p id="pricing-tip" hidden>El precio es opcional. Te ayudo a definirlo.</p>
+ </div>
+ <button class="pill query-submit" disabled type="submit" aria-describedby="search-hint">${icon('search')}${icon('wa')}<span>Buscar propiedades</span></button>
  <p class="query-error" id="inquiry-error" role="alert" hidden></p>
  </form>`;
 }
-
 
 export function leadPage(){
  return `<section class="shell lead-page">

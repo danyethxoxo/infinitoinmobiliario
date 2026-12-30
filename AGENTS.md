@@ -8,7 +8,8 @@ Sitio estático de Infinito Inmobiliario para Almendra Nuñez. Trabajar desde es
 | Idiomas ES/EN, rutas alternas y traducciones | scripts/rutas.mjs, scripts/idiomas.mjs, scripts/en.json |
 | Alcaldías y municipios de INEGI | scripts/municipios.mjs |
 | Marca, iconos, WhatsApp, navegación y pie | scripts/marca.mjs, scripts/mensajes.mjs |
-| Mapas de propiedades de KW y filtros | scripts/listados.mjs, scripts/encuadres.mjs, consultas.js |
+| Buscador, mapas de KW y consultas por propiedad | scripts/listados.mjs, scripts/encuadres.mjs, consultas.js, busqueda.js |
+| Inventario autorizado y vigencia de las fichas | propiedades.json, scripts/catalogo.mjs, scripts/importar.mjs |
 | Portada, servicios, contacto, zonas y preguntas | scripts/asesoria.mjs, scripts/contenido.mjs |
 | Blog, artículos y guías | scripts/portal.mjs, scripts/articulos.mjs, scripts/contenido.mjs |
 | Vistas de herramientas y diagnóstico | scripts/secciones.mjs |

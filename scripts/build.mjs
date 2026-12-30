@@ -23,7 +23,7 @@ const serviceRoutes=new Set(services.map(([id])=>id));
 const pages=new Map();
 const relatedGuides=['exencion-isr-venta-casa','escrituracion','hipoteca','guia-casa-heredada-hipoteca','isr','poner-en-renta','guia-renta-segura'];
 const guidePaths=JSON.stringify(Object.fromEntries(relatedGuides.map(k=>[k,pathFor(k,true)])));
-const version='20261230c';
+const version='20261230d';
 const site={'@type':'WebSite','@id':root+'/#sitio',url:root+'/',name:agent.name,inLanguage:'es-MX'};
 const titles={
  index:'Bienes raíces en CDMX y Edomex',
@@ -127,6 +127,7 @@ ${en&&['diagnostico','isr'].includes(id)?`<script type="application/json" id="gu
 <noscript><link rel="stylesheet" href="/fallback.css?v=${version}"></noscript>
 <script defer src="/site.js?v=${version}"></script>
 <script defer src="/privacy.js?v=${version}" data-ga="${google.measurementId}"></script>
+${['index','propiedades'].includes(id)?`<script defer src="/busqueda.js?v=${version}"></script>`:''}
 ${['index','propiedades','formulario'].includes(id)?`<script defer src="/consultas.js?v=${version}"></script>`:''}
 ${['hipoteca','escrituracion','isr','diagnostico','herramientas'].includes(id)?`<script defer src="/tools.js?v=${version}"></script>`:''}
 </head><body class="${theme||'interior'}" data-page="${id}">

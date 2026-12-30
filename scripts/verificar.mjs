@@ -6,6 +6,7 @@ import {pathFor,routesEN} from './rutas.mjs';
 import {regions} from './municipios.mjs';
 import {bounds} from './encuadres.mjs';
 import {maps,boundaries} from './listados.mjs';
+import {catalog,validateCatalog} from './catalogo.mjs';
 import {google,owner,office} from './config.mjs';
 
 const read = file => readFileSync(file,'utf8');
@@ -38,6 +39,14 @@ for (const [code,area] of Object.entries(boundaries)) {
 assert.equal(new Set(Object.values(boundaries)).size,Object.keys(boundaries).length,'Identificadores de KW únicos');
 assert.equal(new Set(places.map(([id])=>id)).size,141,'Claves de INEGI únicas');
 assert.equal(new Set(places.map(([,name])=>name)).size,141,'Nombres únicos en el selector');
+assert.throws(()=>validateCatalog([null]),/ficha/);
+assert.throws(()=>validateCatalog([{contacto:''}]),/campos no publicables/);
+const selection = JSON.parse(catalog);
+for (const item of selection) {
+  assert.throws(()=>validateCatalog([item,item]),/id único/);
+  assert.throws(()=>validateCatalog([{...item,precio:0}]),/precio y moneda/);
+  assert.throws(()=>validateCatalog([{...item,vigencia:'2026-02-30'}]),/vigencia/);
+}
 for (const id of Object.keys(routesEN)) {
   assert(pages.has(pathFor(id))&&pages.has(pathFor(id,true)),id+' en ambos idiomas');
 }
@@ -109,7 +118,23 @@ for(const path of paths) {
     id==='comprar'?[maps.sale]:id==='rentar'?[maps.rent]:id==='zonas'?[maps.tlalpan]:[];
   assert.deepEqual(mapLinks.map(([,url])=>url.replaceAll('&amp;','&')),expected,path+' · mapas de Almendra');
   for (const [tag] of mapLinks) check(tag.includes('target="_blank" rel="noopener noreferrer"'),'Pestaña independiente de KW');
-  if(['index','propiedades'].includes(id)) {
+  const searchScript=html.indexOf('<script defer src="/busqueda.js?');
+  const hasFinder=['index','propiedades'].includes(id);
+  check((searchScript!==-1)===hasFinder && ids.includes('public-listings')===hasFinder,'Buscador solo en Inicio y Propiedades');
+  if(hasFinder) {
+    check(searchScript<html.indexOf('<script defer src="/consultas.js?'),'Orden de carga del buscador');
+    const finder=html.match(/<form id="finder"[^>]*>[\s\S]*?<\/form>/)?.[0];
+    check(finder && !finder.includes('consent-check') && finder.includes('ico i-search') &&
+      finder.includes('<span>'+(en?'Search properties':'Buscar propiedades')+'</span></button>'),'Buscar sin pedir datos personales');
+    check(['extra-filters','filter-dialog','extra-type','extra-beds','extra-baths','search-results','edit-search',
+      'kw-results','ask-options','property-list','load-properties','add-property','property-url','inquiry-action',
+      'message-dialog','message-draft'].every(k=>ids.includes(k)),'Controles de búsqueda, fichas y consultas');
+    const draft=html.match(/<form id="prepare-message"[^>]*>[\s\S]*?<\/form>/)?.[0];
+    check(draft?.includes('required class="consent-check"') && draft.includes('<textarea id="message-draft"'),
+      'Autorización y revisión al contactar');
+    const published=html.match(/<script type="application\/json" id="public-listings">([\s\S]*?)<\/script>/)?.[1];
+    assert.deepEqual(JSON.parse(published),selection,path+' · fichas vigentes');
+    check(!/<iframe\b/i.test(html),'Mapas externos mediante enlaces');
     check(['listados','kw-area','kw-type','kw-beds','kw-baths','kw-reset'].every(k=>ids.includes(k)),'Filtros del mapa');
     const areas=[...html.matchAll(/id="place-(\d{5})"[^>]* data-viewport="([^"]+)"(?: data-boundary="([^"]+)")?/g)];
     assert.deepEqual(areas.map(m=>m.slice(1)),places.map(([code])=>[code,String(bounds[code]),boundaries[code]]),path+' · filtros por zona');

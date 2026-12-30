@@ -12,7 +12,6 @@
   const ownerMode = key => key === 'vender' || key === 'poner-en-renta';
   const actionText = key => key === 'poner-en-renta' ? say('poner en renta','rent out') : say(key,operations[key]);
   const pricingTip = one('#pricing-tip');
-  const saleTip = pricingTip.textContent;
   const places = all('[data-place]:not(#custom-zone)');
   const custom = one('#custom-zone');
   const zone = one('#zone');
@@ -26,6 +25,7 @@
   const submit = one('.query-submit');
   const approval = one('.consent-check');
   const lead = form.id === 'prospect';
+  let propertySearch;
   const byMail = () => lead && form.elements.channel.value === 'mail';
   const error = one('.query-error');
   const values = new Map();
@@ -116,6 +116,7 @@
   }
   function chooseCurrency(item) {
     unit.value = item.dataset.currency;
+    propertySearch?.hint();
     one('#money-unit').textContent = unit.value;
     one('#currency-sign').textContent = item.dataset.symbol;
     units.forEach(el=>el.setAttribute('aria-selected',String(el===item)));
@@ -124,7 +125,15 @@
   }
   function refreshAction() {
     if (!lead) {
-      submit.querySelector('span').textContent = ownerMode(mode.value) ? say('Pedir asesoría','Get advice') : say('Pedir opciones','Find options');
+      const owner = ownerMode(mode.value);
+      submit.querySelector('span').textContent = owner ? say('Pedir asesoría','Get advice') : say('Buscar propiedades','Search properties');
+      form.classList.toggle('is-owner',owner);
+      const options = one('.finder-options');
+      options.hidden = owner;
+      submit.setAttribute('aria-describedby',owner ? 'pricing-tip' : 'search-hint');
+      if (owner) submit.setAttribute('aria-haspopup','dialog');
+      else submit.removeAttribute('aria-haspopup');
+      propertySearch?.hint();
       return;
     }
     const mail = byMail();
@@ -146,19 +155,21 @@
     }
     const owner = ownerMode(next), landlord = next === 'poner-en-renta';
     modes.forEach(item => item.setAttribute('aria-selected', String(item === option)));
-    one('#chosen-op').textContent = option.querySelector('strong').textContent;
+    one('#chosen-op').textContent = !lead && owner ?
+      (landlord ? say('Poner en renta','Rent out') : say('Vender','Sell')) : option.querySelector('strong').textContent;
     one('.op-icon').replaceChildren(option.querySelector('svg').cloneNode(true));
-    one('#zone-title').textContent = owner ? say('¿Dónde está tu propiedad?','Where is your property?') :
-      say('¿Dónde quieres ' + next + '?','Where would you like to ' + operations[next] + '?');
-    one('#price-title').textContent = landlord ? say('¿Cuánto quieres cobrar al mes?','Monthly rent in mind?') :
-      owner ? say('¿Tienes un precio en mente?','Have a price in mind?') :
-      next === 'rentar' ? say('Presupuesto al mes','Monthly budget') : say('Presupuesto máximo','Maximum budget');
-    pricingTip.hidden = !owner;
-    pricingTip.textContent = landlord ?
-      say('Si aún no sabes cuánto cobrar, déjalo en blanco. Te ayudo a estimar la renta mensual según la zona y las características de tu propiedad.',
-        'If you’re unsure what to charge, leave it blank. I’ll help you estimate the monthly rent based on the area and your property’s features.') : saleTip;
-    amount.required = !owner;
-    amount.setAttribute('aria-describedby', owner ? 'money-unit pricing-tip' : 'money-unit');
+    one('#zone-title').textContent = owner ? say('Ubicación del inmueble','Property location') :
+      say('¿Dónde quieres ' + next + '?','Where do you want to ' + operations[next] + '?');
+    one('#price-title').textContent = landlord ? say('Renta mensual deseada','Target monthly rent') :
+      owner ? say('Precio deseado','Asking price') : next === 'rentar' ? say('Presupuesto al mes','Monthly budget') : say('Presupuesto máximo','Maximum budget');
+    pricingTip.hidden = !lead && !owner;
+    pricingTip.textContent = landlord ? say('La renta es opcional. Te ayudo a definirla.','Rent is optional. I can help you set it.') :
+      owner ? say('El precio es opcional. Te ayudo a definirlo.','Price is optional. I can help you set it.') :
+      next === 'rentar' ? say('¿Cuánto te gustaría pagar al mes?','How much would you like to pay each month?') :
+      say('Indica cuánto quieres invertir como máximo.','Enter the most you would like to spend.');
+    zone.required = lead || owner;
+    amount.required = lead && !owner;
+    amount.setAttribute('aria-describedby', pricingTip.hidden ? 'money-unit' : 'money-unit pricing-tip');
     refreshAction();
     syncLanguage();
     clearError();
@@ -455,7 +466,8 @@
     clearError();
     const name = lead ? form.elements.client.value.trim() : '';
     if (lead && !name) return flag(form.elements.client,say('Escribe tu nombre para iniciar la conversación.','Enter your name to start the conversation.'));
-    if (!/\p{L}/u.test(zone.value)) return flag(zone,say('Elige una alcaldía, escribe tu colonia o indica un municipio.','Choose a borough or municipality, or enter your neighborhood.'));
+    const seeking = !lead && !ownerMode(mode.value);
+    if ((!seeking || zone.value.trim()) && !/\p{L}/u.test(zone.value)) return flag(zone,say('Elige una alcaldía, escribe tu colonia o indica un municipio.','Choose a borough or municipality, or enter your neighborhood.'));
     const entry = amount.value.trim();
     const price = readAmount(entry);
     if ((entry || amount.required) && !price) {
@@ -464,6 +476,8 @@
         say('Escribe un precio mayor que cero en ' + unit.value + ' o déjalo en blanco.',
           'Enter a price greater than zero in ' + unit.value + ' or leave this field blank.'));
     }
+    if (seeking) return propertySearch.run(price);
+    if (!lead) return propertySearch.message(draft('',price));
     if (!approval.checked) return flag(approval,say('Autoriza el uso de tus datos para preparar el mensaje.','Please consent to the use of your details to prepare the message.'));
     const body = encodeURIComponent(draft(name,price));
     if (byMail()) {
@@ -475,8 +489,8 @@
     }
     form.dispatchEvent(new CustomEvent('consulta-lista',{bubbles:true, detail:byMail() ? 'correo' : 'whatsapp'}));
   });
-  // Cada enlace se reconstruye desde el mapa original. Nunca usamos texto libre,
-  // el importe ni datos de contacto para crear una URL de Keller Williams.
+  // Los mapas generales conservan los enlaces originales de Almendra.
+  // Solo una búsqueda explícita puede añadir el tope de precio en MXN.
   function initMaps(saved) {
     const section = document.querySelector('#listados');
     if (!section) return;
@@ -491,6 +505,15 @@
     const description = section.querySelector('#kw-description');
     const cards = [...section.querySelectorAll('[data-map]')].map(link => ({link,base:link.href}));
     const areaNotice = section.querySelector('#kw-notice');
+    propertySearch = window.createPropertySearch({
+      form,mode,zone,unit,match,normalize,places,filters:[type,beds,baths],
+      cards,format,say,close,update,getMapArea:()=>mapPlace,
+      editMap(op,area) {
+        chooseMode(modes.find(item=>item.dataset.modeKey===op));
+        zone.value = area;
+        followZone();
+      }
+    });
     mapPreferences = () => {
       if (!mapPlace && !match() && !type.value && !beds.value && !baths.value && filters.hidden) return null;
       return {area:mapPlace?.id, type:type.value, beds:beds.value, baths:baths.value, expanded:!filters.hidden};
@@ -498,6 +521,7 @@
 
     function update() {
       const {viewport,boundary,place} = mapPlace?.dataset || {};
+      propertySearch.hint();
       label.textContent = place || defaultLabel;
       areaNotice.hidden = !!place || !zone.value.trim() || !!match();
       const criteria = [];
@@ -509,16 +533,7 @@
       description.textContent = [...criteria,note].filter(Boolean).join(' · ');
       summary.hidden = !criteria.length;
       for (const {link,base} of cards) {
-        const url = new URL(base);
-        if (viewport) url.searchParams.set('viewport',viewport);
-        if (boundary) {
-          url.pathname += '/' + boundary;
-          url.searchParams.set('q',place + ', MEX');
-        }
-        if (type.value) url.searchParams.set('property_subtype',type.value);
-        if (beds.value) url.searchParams.set('bedrooms',beds.value + ',null');
-        if (baths.value) url.searchParams.set('bathrooms',baths.value + ',null');
-        link.href = url.href;
+        link.href = propertySearch.mapURL(base,mapPlace);
       }
     }
     function followZone() {

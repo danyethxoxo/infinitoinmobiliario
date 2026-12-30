@@ -46,7 +46,7 @@ export const home=()=>`<section class="hero">
  <section class="tinted"><div class="shell block">${heading('Lecturas','Del blog.',link('/blog','Ver el blog'))}${storyCards(stories.slice(0,3),3)}</div></section>
  ${closePage('index','Cuéntame qué buscas.')}`;
 export function properties(){
- return `<section class="hero search-hero"><picture><img src="/assets/editorial-budget.webp" alt="" fetchpriority="high"></picture><div class="shell hero-inner"><div class="hero-type"><p class="eyebrow">Propiedades · CDMX y Estado de México</p><h1>¿Qué espacio buscas?</h1><p class="lead">Elige qué necesitas y en qué zona. Preparo el mensaje para que puedas consultarme directamente por WhatsApp.</p><a class="under" href="#listados">Ver propiedades ${icon('down')}</a></div>${finder()}</div></section>
+ return `<section class="hero search-hero"><picture><img src="/assets/editorial-budget.webp" alt="" fetchpriority="high"></picture><div class="shell hero-inner"><div class="hero-type"><p class="eyebrow">Propiedades · CDMX y Estado de México</p><h1>¿Qué espacio buscas?</h1><p class="lead">Busca casas y departamentos por zona y presupuesto. Si uno te gusta, te ayudo a conocerlo.</p><a class="under" href="#listados">Ver propiedades ${icon('down')}</a></div>${finder()}</div></section>
  ${listings()}
  <section class="shell block" id="opciones">${heading('Tipos de operación','Prepara tu búsqueda.',link('/zonas','Explorar zonas'))}${tiles()}</section>${closePage('propiedades')}`;
 }
